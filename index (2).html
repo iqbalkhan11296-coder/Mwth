@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two-Page Alert</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a1d21;--muted:#5f6b7a;--accent:#2563eb;--alert:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--text:#eef1f5;--muted:#9aa6b5;--accent:#60a5fa;--alert:#f87171;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;transition:background .15s}
+body.flash{background:var(--alert)}
+.card{background:var(--card);border-radius:20px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+h1{margin:0 0 6px;font-size:1.5rem}
+p{color:var(--muted);margin:6px 0 18px;font-size:.95rem}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:16px 20px;width:100%;background:var(--accent);color:#fff;cursor:pointer}
+button:active{transform:scale(.98)}
+#status{margin-top:16px;min-height:1.2em;font-size:.9rem;color:var(--muted)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">Page A</h1>
+  <p id="desc"></p>
+  <button id="btn">🔔 Ring other page</button>
+  <div id="status">Connecting…</div>
+  <p style="margin-top:18px"><a id="other" target="_blank" rel="noopener"></a></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== PASTE YOUR SUPABASE VALUES HERE ======
+const SUPABASE_URL = "https://ucqeyhcycwksiubmlilg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_YdIvl7IqdpT0UZOHBumEiw_ZThYEsgV";
+// =============================================
+
+const me = location.hash === '#page-b' ? 'B' : 'A';
+const other = me === 'A' ? 'B' : 'A';
+document.getElementById('title').textContent = 'Page ' + me;
+document.title = 'Page ' + me;
+document.getElementById('desc').textContent = 'Press the button to ring Page ' + other + '.';
+const link = document.getElementById('other');
+link.href = location.href.split('#')[0] + '#page-' + other.toLowerCase();
+link.textContent = 'Open Page ' + other;
+window.addEventListener('hashchange', () => location.reload());
+
+const statusEl = document.getElementById('status');
+let ctx = null, ready = false;
+
+function unlock(){
+  try{
+    if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if(ctx.state === 'suspended') ctx.resume();
+  }catch(e){}
+}
+function beep(){
+  if(!ctx) return false;
+  const t = ctx.currentTime;
+  for(let i=0;i<3;i++){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = i % 2 ? 660 : 880;
+    g.gain.setValueAtTime(0.0001, t + i*0.25);
+    g.gain.exponentialRampToValueAtTime(0.3, t + i*0.25 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.25 + 0.22);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t + i*0.25); o.stop(t + i*0.25 + 0.23);
+  }
+  return true;
+}
+
+let channel = null;
+if (SUPABASE_URL.startsWith('YOUR_')) {
+  statusEl.textContent = 'Add your Supabase URL and anon key in the code.';
+} else {
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  channel = sb.channel('two-page-alert', { config: { broadcast: { self: false } } });
+  channel.on('broadcast', { event: 'ring' }, ({ payload }) => {
+    if (!payload || payload.from === me) return;
+    const played = beep();
+    document.body.classList.add('flash');
+    setTimeout(() => document.body.classList.remove('flash'), 700);
+    statusEl.textContent = 'Alert from Page ' + payload.from + ' at ' + new Date().toLocaleTimeString()
+      + (played ? '' : ' (tap the button once here to enable sound)');
+  }).subscribe(s => {
+    if (s === 'SUBSCRIBED') { ready = true; statusEl.textContent = 'Connected. Ready.'; }
+    else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') statusEl.textContent = 'Connection problem. Check URL and key.';
+  });
+}
+
+document.getElementById('btn').addEventListener('click', async () => {
+  unlock();
+  if (!channel || !ready) { statusEl.textContent = 'Not connected yet.'; return; }
+  await channel.send({ type: 'broadcast', event: 'ring', payload: { from: me, t: Date.now() } });
+  statusEl.textContent = 'Sent to Page ' + other + ' at ' + new Date().toLocaleTimeString();
+});
+</script>
+</body>
+</html>

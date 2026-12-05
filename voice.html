@@ -366,6 +366,22 @@ function parseVoice(raw){
  });
  cands.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||a.start-b.start);
  const hits=[];cands.forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
+ const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return d[b.length];};
+ const skel=w=>{w=w.replace(/ph/g,'f').replace(/c(?=[eiy])/g,'s').replace(/[ckq]/g,'k').replace(/z/g,'s').replace(/(.)\1+/g,'$1');return (w[0]+w.slice(1).replace(/[aeiouyh]/g,'')).replace(/(.)\1+/g,'$1');};
+ const sim=(a,b)=>{if(a.length<4||b.length<4)return 0;const r=1-lev(a,b)/Math.max(a.length,b.length),k=skel(a);return k.length>=3&&k===skel(b)?Math.max(r,.8):r>=.75?r:0;};
+ /* fuzzy pass: words that are spelled or sound close to a listed item (minute/miunt = mint, koreander = coriander) */
+ const fz=db.products.map(p=>{const n=p.name.toLowerCase().trim().replace(/\s+/g,' '),ps=n.split(' ');return{p,multi:ps.length>1,full:n.replace(/ /g,''),one:ps.length>1?ps.filter(w=>w.length>2&&cnt[w]===1&&!GENERIC.test(w)):[n]};}).filter(f=>f.full);
+ const wds=[...t.matchAll(/[a-z]+/g)].map(m=>({w:m[0],start:m.index,end:m.index+m[0].length})).filter(x=>x.w.length>=4&&!hits.some(h=>x.start<h.end&&x.end>h.start)&&x.w.replace(FILLER,'')!=='');
+ const fuzzy=[];
+ wds.forEach((x,i)=>{
+  const forms=[x.w,x.w.replace(/(es|s)$/,'')],opts=[];
+  fz.forEach(f=>{let sc=0;f.one.forEach(w=>forms.forEach(a=>{sc=Math.max(sc,sim(a,w));}));if(sc)opts.push({f,sc,start:x.start,end:x.end});});
+  const y=wds[i+1];
+  if(y&&y.start===x.end+1)fz.forEach(f=>{const sc=f.multi?sim(x.w+y.w,f.full):0;if(sc)opts.push({f,sc,start:x.start,end:y.end});});
+  opts.sort((a,b)=>b.sc-a.sc);const o=opts[0];
+  if(o&&(!opts[1]||opts[1].f===o.f||o.sc-opts[1].sc>=.05))fuzzy.push({p:o.f.p,start:o.start,end:o.end,via:t.slice(o.start,o.end).trim(),sc:o.sc});
+ });
+ fuzzy.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||b.sc-a.sc).forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
  hits.sort((a,b)=>a.start-b.start);
  const toks=[...t.matchAll(QTY_RE)].map(m=>({start:m.index,end:m.index+m[0].length,n:+m[1],u:m[2]||''}));
  const qtyFirst=!!(hits.length&&toks.length&&toks[0].start<hits[0].start);
@@ -375,7 +391,7 @@ function parseVoice(raw){
   const bef=()=>[...toks].reverse().find(k=>!used.has(k)&&k.start>=lo&&k.end<=h.start),aft=()=>toks.find(k=>!used.has(k)&&k.start>=h.end&&k.end<=hi);
   const q=qtyFirst?(bef()||aft()):(aft()||bef());if(q)used.add(q);
   let n=q?q.n:1;if(q&&/^(g|gms?|grams?)$/.test(q.u)&&h.p.unit==='kg')n/=1000;
-  return{p:h.p,qty:+n.toFixed(3),assumed:!q};
+  return{p:h.p,qty:+n.toFixed(3),assumed:!q,via:h.via||''};
  }).filter(x=>x.qty>0);
  let rest=t;[...hits].reverse().forEach(h=>{rest=rest.slice(0,h.start)+' '+rest.slice(h.end);});
  rest=rest.replace(QTY_RE,' ').replace(FILLER,' ').replace(/\s+/g,' ').trim();
@@ -393,7 +409,7 @@ function applyVoice(type,alts){
  if(!best.items.length){voiceSay(type,`Heard “${best.heard}”. No item from your Items list was recognised, so nothing was added.`);return;}
  best.items.forEach(x=>{const l=carts[type].find(y=>y.id===x.p.id);if(l)l.qty=+(l.qty+x.qty).toFixed(3);else carts[type].push({id:x.p.id,qty:x.qty});});
  renderCart(type);
- voiceSay(type,'Added: '+best.items.map(x=>`${x.p.name} ${x.qty} ${x.p.unit}${x.assumed?' (quantity assumed)':''}`).join(', ')+'.'+(best.rest?` Ignored, not in your list: “${best.rest}”.`:''));
+ voiceSay(type,'Added: '+best.items.map(x=>`${x.p.name} ${x.qty} ${x.p.unit}${x.via?` (heard “${x.via}”)`:''}${x.assumed?' (quantity assumed)':''}`).join(', ')+'.'+(best.rest?` Ignored, not in your list: “${best.rest}”.`:''));
  const mic=document.querySelector('#'+type+'Cart [data-mic]');if(mic)mic.focus();
 }
 function toggleVoice(type){

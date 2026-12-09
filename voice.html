@@ -248,23 +248,49 @@ const seed=[
 {id:'coriander',name:'Coriander',ml:'മല്ലിയില',alt:'മല്ലി ഇല, കൊത്തമല്ലി, കൊറിയാൻഡർ, malliyila',category:'Leafy',unit:'bunch',wholesale:12,retail:15},
 {id:'mint',name:'Mint Leaves',ml:'പുതിനയില',alt:'പുതിന, പുതീന, മിന്റ്, puthina',category:'Leafy',unit:'bunch',wholesale:10,retail:12}
 ];
+const CHILLU={'ൻ':'ന്','ർ':'ര്','ൽ':'ല്','ൾ':'ള്','ൺ':'ണ്','ൿ':'ക്'};
+function nm(s){return String(s==null?'':s).normalize('NFC').replace(/[\u200c\u200d]/g,'').replace(/[ൻർൽൾൺൿ]/g,c=>CHILLU[c]).toLowerCase();}
+/* Malayalam names + every common spelling / colloquial / English-in-Malayalam variant people may say */
+const ML_DICT={
+ 'tomato':{ml:'തക്കാളി',alt:'തക്കാളീ, തക്കാളിപ്പഴം, തകാളി, ടൊമാറ്റോ, ടൊമേറ്റോ, ടൊമാട്ടോ, ടമാറ്റോ, ടോമാറ്റോ, ടൊമാറ്റൊ, thakkali, thakali, takkali, tamato'},
+ 'onion':{ml:'സവാള',alt:'സവോള, സവാല, സബോള, സവാളാ, ഒനിയൻ, ഓനിയൻ, ഒണിയൻ, ഓണിയൻ, savala, sawala, savola'},
+ 'potato':{ml:'ഉരുളക്കിഴങ്ങ്',alt:'ഉരുളകിഴങ്ങ്, ഉരുളക്കിഴങ്ങു, ഉരുളക്കിഴങ്ങ, ഉരുള കിഴങ്ങ്, ഉരുളക്കിഴങ്, ഉരുളൻകിഴങ്ങ്, പൊട്ടറ്റോ, പൊട്ടാറ്റോ, പൊട്ടേറ്റോ, പൊട്ടറ്റ, പൊട്ടാട്ടോ, പൊട്ടറ്റൊ, urulakizhangu, urulakkizhangu, urulakilangu'},
+ 'carrot':{ml:'കാരറ്റ്',alt:'കാരറ്റു, കാരറ്റ, ക്യാരറ്റ്, ക്യാരറ്റു, ക്യാരറ്റ, ക്യാരട്ട്, ക്യാരെറ്റ്, കാരട്ട്, കാരെറ്റ്, കേരറ്റ്, കാരറ്റ് കിഴങ്ങ്, കാറ്റ്രറ്റ്, kaarat, karat'},
+ 'cabbage':{ml:'കാബേജ്',alt:'കാബേജു, കാബേജ, ക്യാബേജ്, ക്യാബേജു, ക്യാബെജ്, കാബെജ്, കോബേജ്, കാബജ്, കാബേജ്ജ്, kabej'},
+ 'green-chilli':{ml:'പച്ചമുളക്',alt:'പച്ച മുളക്, പച്ചമുളകു, പച്ചമുളകൾ, പച്ചമുള്ക്, പച്ച മുളകു, പച്ച ചില്ലി, പച്ച ചിലി, ഗ്രീൻ ചില്ലി, ഗ്രീൻ ചിലി, ഗ്രീൻചില്ലി, ഗ്രീൻ ചില്ലീസ്, ഗ്രീൻ ചില്ലീ, pachamulaku, pacha mulaku'},
+ 'beetroot':{ml:'ബീറ്റ്റൂട്ട്',alt:'ബീറ്റ് റൂട്ട്, ബീറ്റ്രൂട്ട്, ബീറ്റ് രൂട്ട്, ബീറ്ററൂട്ട്, ബീറ്റൂട്ട്, ബീട്രൂട്ട്, ബീട്ട്റൂട്ട്, ബീറ്റ് റൂട്, ബീറ്റ്റൂട്, ബീറ്റ്റൂട്ടു, ബീറ്റ് റൂട്ടു, beet root'},
+ 'cucumber':{ml:'വെള്ളരിക്ക',alt:'വെള്ളരി, വെള്ളരിക്കാ, വെള്ളരിക്ക, വെള്ളരിയ്ക്ക, കക്കിരി, കക്കരി, കക്കിരിക്ക, കക്കരിക്ക, കുക്കുമ്പർ, കുക്കുമ്പറ്, കുക്കുമ്പര്, കുക്കുംബർ, കുക്കമ്പർ, ക്യുക്കുമ്പർ, കുക്കുമ്പെർ, vellarikka, vellari'},
+ 'brinjal':{ml:'വഴുതന',alt:'വഴുതനങ്ങ, വഴുതനങ്ങാ, വഴുതനാ, വഴുതിന, വഴുതിനങ്ങ, വഴുതിനങ്ങാ, വഴുതനെ, വഴുതണ, ബ്രിഞ്ചൽ, ബ്രിഞ്ജൽ, ബ്രിൻജാൽ, ബ്രിഞ്ചാൽ, ബ്രിൻജൽ, എഗ്പ്ലാന്റ്, എഗ്ഗ് പ്ലാന്റ്, ഈഗ് പ്ലാന്റ്, eggplant, vazhuthana, vazhuthananga'},
+ 'beans':{ml:'ബീൻസ്',alt:'ബീൻസ, ബീൻസു, ബീൻ, ബീൻസ് ഫ്രഞ്ച്, ഫ്രഞ്ച് ബീൻസ്, ഫ്രഞ്ച് ബീൻസു, ഫ്രഞ്ച്ബീൻസ്, ബീന്സ്, ബീൺസ്'},
+ 'banana':{ml:'വാഴപ്പഴം',alt:'വാഴപഴം, വാഴപ്പഴ, വാഴപ്പഴങ്ങൾ, പഴം, പഴങ്ങൾ, പഴ, ബനാന, ബനാനാ, ബാനാന, ബനാനാസ്, ബനാനകൾ, pazham, vazhapazham, vazhappazham'},
+ 'apple':{ml:'ആപ്പിൾ',alt:'ആപ്പിള്‍, ആപ്പിള്, ആപ്പിളു, ആപ്പിൽ, ആപ്പൾ, ആപ്പിൾ പഴം, ആപ്പിളുകൾ, ആപ്പ്ൾ, ആപ്പിളെ, aappil, appil'},
+ 'orange':{ml:'ഓറഞ്ച്',alt:'ഓറഞ്ചു, ഓറഞ്ച, ഓറഞ്ജ്, ഒറഞ്ച്, ഓറേഞ്ച്, ഓറഞ്ചി, ഓറഞ്ച് പഴം, ഓറഞ്ചുകൾ, ഓറഞ്ചസ്, orenj, oranje'},
+ 'coriander':{ml:'മല്ലിയില',alt:'മല്ലി ഇല, മല്ലിയിലാ, മല്ലിച്ചപ്പ്, മല്ലി ചപ്പ്, മല്ലിച്ചെപ്പ്, കൊത്തമല്ലി, കൊത്തമല്ലിയില, കൊത്തമല്ലി ഇല, കൊറിയാൻഡർ, കൊറിയാണ്ടർ, കോറിയാൻഡർ, കൊറിയാൻഡർ ലീവ്സ്, മല്ലീയില, malliyila, mallila, malli ila, koriander'},
+ 'mint':{ml:'പുതിനയില',alt:'പുതിന ഇല, പുതിന, പുതിനാ, പുതിനയിലാ, പുതീന, പുതീനയില, പുതീന ഇല, പൊതീന, പുദീന, പുതിനച്ചപ്പ്, പുതിന ചപ്പ്, മിന്റ്, മിന്റ് ലീവ്സ്, മിൻറ്, മിന്ത്, മിൻട്, pudina, puthina, puthinayila'},
+ 'garlic':{ml:'വെളുത്തുള്ളി',alt:'വെളുത്തുള്ളീ, വെളുത്ത ഉള്ളി, വെളുതുള്ളി, വെളുത്തൊള്ളി, വെള്ളുള്ളി, വെളുത്തുള്ള, ഗാർലിക്, ഗാർലിക്ക്, ഗാര്‍ലിക്, ഗാർളിക്, ഗാർലിക്കു, veluthulli, velluli'},
+ 'kappa':{ml:'കപ്പ',alt:'മരച്ചീനി, മരച്ചീനീ, മരച്ചീന, മരച്ചീനിക്കിഴങ്ങ്, കപ്പക്കിഴങ്ങ്, കപ്പ കിഴങ്ങ്, കൊള്ളിക്കിഴങ്ങ്, കൊള്ളി, പൂള, പൂളക്കിഴങ്ങ്, ടാപ്പിയോക്ക, ടാപ്പിയോക്ക്, ടപ്പിയോക്ക, ടാപിയോക, ടാപ്പിയോക, ക്യാസവ, ക്യാസാവ, കസാവ, tapioca, cassava, maricheeni'},
+ 'watermelon':{ml:'തണ്ണിമത്തൻ',alt:'തണ്ണിമത്തങ്ങ, തണ്ണിമത്തന്, തണ്ണിമത്ത, തണ്ണി മത്തൻ, തണ്ണി മത്തങ്ങ, തണ്ണീർമത്തൻ, തണ്ണീർമത്തങ്ങ, തണ്ണീർ മത്തൻ, തണ്ണിമത്തൻ പഴം, വാട്ടർമെലൺ, വാട്ടർ മെലൺ, വാട്ടർമെലോൺ, വാട്ടർ മെലോൺ, വാട്ടർമിലൻ, വാട്ടർ മിലൻ, തർബൂസ്, thannimathan, thanneermathan'}
+};
+seed.forEach(x=>{const m=ML_DICT[x.id];if(m){x.ml=m.ml;x.alt=m.alt;}});
 const seedML=Object.fromEntries(seed.map(x=>[x.id,x]));
-/* Malayalam names matched by item NAME (letters only, ignoring case/spaces), so items you added yourself get them too */
+/* match by item NAME (letters only, ignoring case/spaces) so items you added yourself get them too */
 const nameKey=n=>String(n||'').toLowerCase().replace(/[^a-z]/g,'');
 const MLBY={};seed.forEach(x=>{MLBY[nameKey(x.name)]=x;MLBY[nameKey(x.id)]=x;});
-[{keys:['corriander','coriander','corainder','coriandar','malli'],from:'coriander'},{keys:['mint','mintleaf','pudina'],from:'mint'},{keys:['greenchili','greenchilly','chilli','chili','greenchillies'],from:'green-chilli'},{keys:['tomatoes'],from:'tomato'},{keys:['onions'],from:'onion'},{keys:['potatoes'],from:'potato'},{keys:['carrots'],from:'carrot'},{keys:['brinjals','eggplant'],from:'brinjal'},{keys:['bananas'],from:'banana'},{keys:['apples'],from:'apple'},{keys:['oranges'],from:'orange'}].forEach(e=>e.keys.forEach(k=>{MLBY[k]=seedML[e.from];}));
-Object.assign(MLBY,{
- garlic:{ml:'വെളുത്തുള്ളി',alt:'വെളുത്തുള്ളീ, ഗാർലിക്, veluthulli'},
- kappa:{ml:'കപ്പ',alt:'മരച്ചീനി, ടാപ്പിയോക്ക, ടാപ്പിയോക, tapioca, cassava'},
- tapioca:{ml:'കപ്പ',alt:'മരച്ചീനി, ടാപ്പിയോക്ക, ടാപ്പിയോക, kappa'},
- watermelon:{ml:'തണ്ണിമത്തൻ',alt:'തണ്ണിമത്തങ്ങ, തണ്ണി മത്തൻ, വാട്ടർമെലൺ, വാട്ടർ മെലൺ, thannimathan'}
-});
-function migrateML(d){let changed=false;const stamp=new Date().toISOString();d.products.forEach(p=>{
- if(!String(p.ml||'').trim()&&!String(p.alt||'').trim()){const x=seedML[p.id]||MLBY[nameKey(p.name)];
-  if(x){p.ml=x.ml;p.alt=x.alt;p.updated_at=stamp;changed=true;}else if(p.ml===undefined||p.alt===undefined){p.ml=p.ml||'';p.alt=p.alt||'';}}});
+Object.keys(ML_DICT).forEach(k=>{MLBY[nameKey(k)]=ML_DICT[k];});
+[{keys:['corriander','coriander','corainder','coriandar','corriandar','malli','corianderleaves','corianderleaf'],from:'coriander'},{keys:['mint','mintleaf','pudina'],from:'mint'},{keys:['greenchili','greenchilly','chilli','chili','greenchillies','greenchillis','greenchilies'],from:'green-chilli'},{keys:['tomatoes','tamato'],from:'tomato'},{keys:['onions','bigonion'],from:'onion'},{keys:['potatoes','potatos','potatto'],from:'potato'},{keys:['carrots','carot'],from:'carrot'},{keys:['brinjals','eggplant','eggplants'],from:'brinjal'},{keys:['bananas','nenthrapazham','nenthrabanana'],from:'banana'},{keys:['apples'],from:'apple'},{keys:['oranges'],from:'orange'},{keys:['cucumbers'],from:'cucumber'},{keys:['cabbages'],from:'cabbage'},{keys:['garlics','garlick'],from:'garlic'},{keys:['tapioca','cassava','maricheeni'],from:'kappa'},{keys:['watermellon','watermelons','watermelen'],from:'watermelon'}].forEach(e=>e.keys.forEach(k=>{MLBY[k]=ML_DICT[e.from];}));
+function mergeAlt(a,b){const seen=new Set(),out=[];[...String(a||'').split(/[,;]/),...String(b||'').split(/[,;]/)].forEach(x=>{x=x.trim();const k=nm(x).replace(/\s+/g,' ');if(x&&k&&!seen.has(k)){seen.add(k);out.push(x);}});return out.join(', ');}
+function migrateML(d){let changed=false;const stamp=new Date().toISOString(),redo=(d._mlv||0)<3;
+ d.products.forEach(p=>{const x=seedML[p.id]||MLBY[nameKey(p.name)];
+  if(x){let ch=false;
+   if(!String(p.ml||'').trim()){p.ml=x.ml;ch=true;}
+   const add=redo||!String(p.alt||'').trim()?x.alt+(nm(x.ml)!==nm(p.ml)?', '+x.ml:''):'';
+   if(add){const m=mergeAlt(p.alt,add);if(m!==String(p.alt||'')){p.alt=m;ch=true;}}
+   if(ch){p.updated_at=stamp;changed=true;}
+  }else if(p.ml===undefined||p.alt===undefined){p.ml=p.ml||'';p.alt=p.alt||'';}});
+ if(redo){d._mlv=3;changed=true;}
  if(changed){try{localStorage.setItem(DB_KEY,JSON.stringify(d));}catch(e){}}}
 let db=loadDB(),carts={retail:[],wholesale:[]},cats={retail:'All',wholesale:'All'};
-function loadDB(){try{const d=JSON.parse(localStorage.getItem(DB_KEY));if(d&&Array.isArray(d.products)&&Array.isArray(d.customers)&&Array.isArray(d.bills)){d.ledgerEntries=Array.isArray(d.ledgerEntries)?d.ledgerEntries:[];d._sync=d._sync||{lastSync:null,deletedProductIds:[],deletedLedgerEntryIds:[]};d._sync.deletedProductIds=d._sync.deletedProductIds||[];d._sync.deletedCustomerIds=d._sync.deletedCustomerIds||[];d._sync.deletedLedgerEntryIds=d._sync.deletedLedgerEntryIds||[];['products','customers','bills','ledgerEntries'].forEach(k=>{const m=new Map();d[k].forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});d[k]=[...m.values()]});migrateML(d);return d;}}catch(e){}return{products:seed.map(x=>({...x,updated_at:new Date().toISOString()})),customers:[],bills:[],ledgerEntries:[],_sync:{lastSync:null,deletedProductIds:[],deletedCustomerIds:[],deletedLedgerEntryIds:[]}};}
+function loadDB(){try{const d=JSON.parse(localStorage.getItem(DB_KEY));if(d&&Array.isArray(d.products)&&Array.isArray(d.customers)&&Array.isArray(d.bills)){d.ledgerEntries=Array.isArray(d.ledgerEntries)?d.ledgerEntries:[];d._sync=d._sync||{lastSync:null,deletedProductIds:[],deletedLedgerEntryIds:[]};d._sync.deletedProductIds=d._sync.deletedProductIds||[];d._sync.deletedCustomerIds=d._sync.deletedCustomerIds||[];d._sync.deletedLedgerEntryIds=d._sync.deletedLedgerEntryIds||[];['products','customers','bills','ledgerEntries'].forEach(k=>{const m=new Map();d[k].forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});d[k]=[...m.values()]});try{migrateML(d);}catch(err){console.error('Malayalam fill skipped',err);}return d;}}catch(e){}return{products:seed.map(x=>({...x,updated_at:new Date().toISOString()})),customers:[],bills:[],ledgerEntries:[],_sync:{lastSync:null,deletedProductIds:[],deletedCustomerIds:[],deletedLedgerEntryIds:[]}};}
 function saveDB(){try{db._sync=db._sync||{lastSync:null};localStorage.setItem(DB_KEY,JSON.stringify(db));scheduleSync();}catch(e){notify('Could not save data. Browser storage may be full.');}}
 
 // Configure with your Supabase Project URL and publishable/anon key. Never use service_role here.
@@ -374,14 +400,24 @@ const FILLER=/\b(?:and|plus|also|then|add|please|of|the|an?|to|for|me|give|need|
 const GENERIC=/^(green|red|yellow|white|black|raw|ripe|fresh|big|small|sweet|baby|leaves|leaf|fruit)$/;
 const VOICE_ERR={'not-allowed':'Microphone is blocked. Allow microphone access for this site in the browser settings, then try again.','service-not-allowed':'Microphone is blocked. Allow microphone access for this site in the browser settings, then try again.','audio-capture':'No microphone was found.','network':'Voice input needs an internet connection.','no-speech':'Didn’t hear anything. Tap Speak items and try again.','aborted':'Stopped.','language-not-supported':'Malayalam voice is not supported on this device or browser. Try Chrome on Android, or switch to EN.'};
 /* ===== Malayalam support: names (script or Manglish), number words, units ===== */
-const CHILLU={'ൻ':'ന്','ർ':'ര്','ൽ':'ല്','ൾ':'ള്','ൺ':'ണ്','ൿ':'ക്'};
-function nm(s){return String(s==null?'':s).normalize('NFC').replace(/[\u200c\u200d]/g,'').replace(/[ൻർൽൾൺൿ]/g,c=>CHILLU[c]).toLowerCase();}
 function isML(s){return /[\u0d00-\u0d7f]/.test(s);}
 function aliasesOf(p){return [p.name,p.ml,...String(p.alt||'').split(/[,;]/)].map(x=>nm(x).trim().replace(/\s+/g,' ')).filter(Boolean);}
 function hay(p){return nm([p.name,p.ml,p.alt].join(' '));}
 const MLN=Object.fromEntries(Object.entries({'ഒന്നര':1.5,'ഒന്നേകാൽ':1.25,'ഒന്നേമുക്കാൽ':1.75,'ഒന്ന്':1,'ഒന്നു':1,'ഒരു':1,'രണ്ടര':2.5,'രണ്ട്':2,'രണ്ടു':2,'മൂന്നര':3.5,'മൂന്ന്':3,'മൂന്നു':3,'നാലര':4.5,'നാല്':4,'നാലു':4,'അഞ്ചര':5.5,'അഞ്ച്':5,'അഞ്ചു':5,'ആറര':6.5,'ആറ്':6,'ആറു':6,'ഏഴ്':7,'ഏഴു':7,'എട്ട്':8,'എട്ടു':8,'ഒമ്പത്':9,'ഒൻപത്':9,'ഒമ്പതു':9,'പത്ത്':10,'പത്തു':10,'പതിനഞ്ച്':15,'ഇരുപത്':20,'മുപ്പത്':30,'നാല്പത്':40,'അമ്പത്':50,'നൂറ്':100,'നൂറു':100,'അര':0.5,'കാൽ':0.25,'മുക്കാൽ':0.75}).map(([k,v])=>[nm(k),v]));
 const MLN_RE=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+Object.keys(MLN).sort((a,b)=>b.length-a.length).join('|')+')(?![\\p{L}\\p{M}])','gu');
 function mlNumbers(s){return s.replace(MLN_RE,(m,a,w)=>a+' '+MLN[w]+' ');}
+const ML_FW=new Set(['കിലോഗ്രാം','കിലോ','ഗ്രാം','കെട്ട്','കെട്ടു','എണ്ണം','പിന്നെ','പിന്നെയും','കൂടി','വേണം','തരൂ','തരണം','ചേർക്കുക','ഒപ്പം','ഒരു','പ്ലീസ്','ആഡ്'].map(nm));
+/* sound key: Malayalam letters and English letters are both turned into the same rough phonetics (keeps vowels and consonant place; ignores voicing/aspiration/long-short), so kannimatha ≈ കണ്ണിമത്ത ≈ thannimathan */
+const PK_C={'ക':'k','ഖ':'k','ഗ':'k','ഘ':'k','ങ':'n','ച':'c','ഛ':'c','ജ':'c','ഝ':'c','ഞ':'n','ട':'t','ഠ':'t','ഡ':'t','ഢ':'t','ണ':'n','ത':'t','ഥ':'t','ദ':'t','ധ':'t','ന':'n','പ':'p','ഫ':'p','ബ':'p','ഭ':'p','മ':'m','യ':'y','ര':'r','റ':'r','ല':'l','ള':'l','ഴ':'l','വ':'v','ശ':'s','ഷ':'s','സ':'s','ഹ':'h'};
+const PK_V={'അ':'a','ആ':'a','ഇ':'i','ഈ':'i','ഉ':'u','ഊ':'u','എ':'e','ഏ':'e','ഒ':'o','ഓ':'o','ഐ':'ai','ഔ':'au'};
+const PK_S={'ാ':'a','ി':'i','ീ':'i','ു':'u','ൂ':'u','െ':'e','േ':'e','ൊ':'o','ോ':'o','ൈ':'ai','ൗ':'au'};
+function PK(w){w=nm(w);let o='';
+ if(isML(w)){const cs=[...w];for(let i=0;i<cs.length;i++){const c=cs[i];
+  if(PK_C[c]){o+=PK_C[c];const n=cs[i+1];if(n==='്')i++;else if(PK_S[n]){o+=PK_S[n];i++;}else o+='a';}
+  else if(PK_V[c])o+=PK_V[c];else if(c==='ം')o+='m';}}
+ else{w=w.replace(/zh/g,'L').replace(/sh/g,'s').replace(/ch/g,'C').replace(/h/g,'').replace(/ee/g,'i').replace(/oo/g,'u');
+  for(const c of w){if('kgqc'.includes(c))o+='k';else if(c==='C'||c==='j')o+='c';else if('td'.includes(c))o+='t';else if('pbf'.includes(c))o+='p';else if('lL'.includes(c))o+='l';else if('vw'.includes(c))o+='v';else if('sxz'.includes(c))o+='s';else if('nmryaeiou'.includes(c))o+=c;}}
+ return o.replace(/h/g,'').replace(/(.)\1+/g,'$1');}
 const ML_FILLER=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])(?:'+['കിലോഗ്രാം','കിലോ','ഗ്രാം','കെട്ട്','കെട്ടു','എണ്ണം','പിന്നെ','പിന്നെയും','കൂടി','വേണം','തരൂ','തരണം','ചേർക്കുക','ഒപ്പം','ഒരു','പ്ലീസ്','ആഡ്'].map(nm).join('|')+')(?![\\p{L}\\p{M}])','gu');
 function speechNumbers(s){
  s=mlNumbers(s);return s.replace(/\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+)?(?:one|two|three|four|five|six|seven|eight|nine)\b|\b(?:zero|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g,m=>m.split(/[\s-]+/).reduce((a,w)=>a+NW[w],0))
@@ -397,7 +433,7 @@ function parseVoice(raw){
  const forms=w=>[w,w+'s',w+'es',w.replace(/[iy]$/,'ies')],cands=[],ESC=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  db.products.forEach(p=>aliasesOf(p).forEach((n,idx)=>{
   if(isML(n)){ /* Malayalam name: match at a word start, allow Malayalam suffixes (തക്കാളിയും) */
-   new Set([n,n.replace(/\s+/g,'')].flatMap(z=>z.endsWith('്')?[z,z.slice(0,-1)]:[z])).forEach(x=>{const re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+ESC(x)+')','gu');let m;while((m=re.exec(t))){const start=m.index+m[1].length;let end=start+m[2].length;while(end<t.length&&/[\u0d00-\u0d7f]/.test(t[end]))end++;cands.push({p,start,end});}});
+   new Set([n,n.replace(/\s+/g,'')].flatMap(z=>z.endsWith('്')?[z,z.slice(0,-1)]:[z])).forEach(x=>{const re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+ESC(x)+')','gu');let m;while((m=re.exec(t))){const start=m.index+m[1].length;const aEnd=start+m[2].length;let end=aEnd;while(end<t.length&&/[\u0d00-\u0d7f]/.test(t[end]))end++;if(end-aEnd>4)continue;cands.push({p,start,end});}});
    return;}
   const parts=n.split(' '),v=new Set(forms(n));
   if(idx===0&&parts.length>1)parts.forEach(w=>{if(w.length>2&&cnt[w]===1&&!GENERIC.test(w))forms(w).forEach(x=>v.add(x));});
@@ -421,6 +457,20 @@ function parseVoice(raw){
   if(o&&(!opts[1]||opts[1].f.p===o.f.p||o.sc-opts[1].sc>=.05))fuzzy.push({p:o.f.p,start:o.start,end:o.end,via:t.slice(o.start,o.end).trim(),sc:o.sc});
  });
  fuzzy.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||b.sc-a.sc).forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
+ /* phonetic pass: look-alike spellings (Malayalam script or English letters) match the nearest item, e.g. kannimatha / കണ്ണിമത്ത → തണ്ണിമത്തൻ */
+ const PKS=[];db.products.forEach(p=>{const seen=new Set();aliasesOf(p).forEach(n=>{[n,n.replace(/\s+/g,'')].forEach(x=>{const k=PK(x);if(k.length>=5&&!seen.has(k)){seen.add(k);PKS.push({p,k});}});});});
+ const toks2=[...t.matchAll(/[\u0d00-\u0d7f]+|[a-z]{4,}/g)].map(m=>({w:m[0],start:m.index,end:m.index+m[0].length})).filter(x=>!hits.some(h=>x.start<h.end&&x.end>h.start)&&!ML_FW.has(x.w)&&!(/^[a-z]/.test(x.w)&&x.w.replace(FILLER,'')===''));
+ const ph=[];
+ toks2.forEach((x,i)=>{
+  const cand=[{w:x.w,s:x.start,e:x.end}],y=toks2[i+1];
+  if(y&&y.start===x.end+1&&isML(x.w)===isML(y.w))cand.push({w:x.w+y.w,s:x.start,e:y.end});
+  cand.forEach(c=>{const vs=[c.w];if(isML(c.w)){const z=c.w.replace(/(യുടെ|ുടെ|യും|ും|ിനെ|ിൽ|ക്ക്|ക്ക|ാണ്|ു)$/,'');if(z!==c.w&&z.length>1)vs.push(z);}
+   const best=new Map();vs.forEach(v=>{const k=PK(v);if(k.length<5)return;PKS.forEach(e=>{const r=1-lev(k,e.k)/Math.max(k.length,e.k.length);if(r>(best.get(e.p)||0))best.set(e.p,r);});});
+   const arr=[...best].sort((a,b)=>b[1]-a[1]);
+   if(arr[0]&&arr[0][1]>=.75&&(!arr[1]||arr[0][1]-arr[1][1]>=.08))ph.push({p:arr[0][0],start:c.s,end:c.e,via:t.slice(c.s,c.e).trim(),sc:arr[0][1]});
+  });
+ });
+ ph.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||b.sc-a.sc).forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
  hits.sort((a,b)=>a.start-b.start);
  const toks=[...t.matchAll(QTY_RE)].map(m=>({start:m.index,end:m.index+m[0].length,n:+m[1],u:m[2]||''}));
  const qtyFirst=!!(hits.length&&toks.length&&toks[0].start<hits[0].start);

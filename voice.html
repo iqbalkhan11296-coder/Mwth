@@ -384,7 +384,7 @@ function cartClick(e){
  const host=e.currentTarget,type=host.id==='retailCart'?'retail':'wholesale';
  const rm=e.target.closest('[data-remove]');if(rm){carts[type]=carts[type].filter(x=>x.id!==rm.dataset.remove);renderCart(type);return;}
  if(e.target.closest('[data-clear]')){if(carts[type].length&&confirm('Clear this bill?')){carts[type]=[];renderCart(type);}return;}
- const vl=e.target.closest('[data-vlang]');if(vl){if(rec){voiceSay(type,'Stop listening first, then change the language.');return;}voiceLang=vl.dataset.vlang;try{localStorage.setItem('vegbill_voice_lang',voiceLang);}catch(_){}renderCart('retail');renderCart('wholesale');return;}
+ const vl=e.target.closest('[data-vlang]');if(vl){if(voiceWanted){voiceSay(type,'Stop listening first, then change the language.');return;}voiceLang=vl.dataset.vlang;try{localStorage.setItem('vegbill_voice_lang',voiceLang);}catch(_){}renderCart('retail');renderCart('wholesale');return;}
  if(e.target.closest('[data-mic]')){toggleVoice(type);return;}
  if(e.target.closest('[data-print]')){printCurrentBill(type);return;}
  if(e.target.closest('[data-complete-whatsapp]')){completeSale(type,true);return;}
@@ -392,7 +392,7 @@ function cartClick(e){
 }
 /* ===== Voice input: say items + quantities; only items already in the Items list are added ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,voiceType=null,voiceLang='en-IN';try{const v=localStorage.getItem('vegbill_voice_lang');if(v==='ml-IN'||v==='en-IN')voiceLang=v;}catch(e){}
+let rec=null,voiceType=null,voiceWanted=false,voiceLang='en-IN';try{const v=localStorage.getItem('vegbill_voice_lang');if(v==='ml-IN'||v==='en-IN')voiceLang=v;}catch(e){}
 const voiceMsg={retail:'',wholesale:''};
 const NW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 const QTY_RE=/(\d+(?:\.\d+)?)(?:\s*(കിലോഗ്രാം|കിലോ|ഗ്രാം|കെട്ട്|കെട്ടു|എണ്ണം|kilograms?|kilos?|kgs?|grams?|gms?|gm|g|bunch(?:es)?|pieces?|pcs))?(?![a-z\d])/g;
@@ -488,7 +488,7 @@ function parseVoice(raw){
 }
 function voiceUI(type){
  const h=document.getElementById(type+'Cart');if(!h)return;
- const b=h.querySelector('[data-mic]'),s=h.querySelector('.voicebar'),on=voiceType===type&&!!rec;
+ const b=h.querySelector('[data-mic]'),s=h.querySelector('.voicebar'),on=voiceType===type&&voiceWanted;
  if(b){b.classList.toggle('listening',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'⏹ Stop':'🎤 Speak items';}
  if(s)s.textContent=voiceMsg[type]||'';
 }
@@ -501,17 +501,26 @@ function applyVoice(type,alts){
  voiceSay(type,'Added: '+best.items.map(x=>`${x.p.name}${x.p.ml?' / '+x.p.ml:''} ${x.qty} ${x.p.unit}${x.via?` (heard “${x.via}”)`:''}${x.assumed?' (quantity assumed)':''}`).join(', ')+'.'+(best.rest?` Ignored, not in your list: “${best.rest}”.`:''));
  const mic=document.querySelector('#'+type+'Cart [data-mic]');if(mic)mic.focus();
 }
+const VOICE_FATAL=['not-allowed','service-not-allowed','audio-capture','language-not-supported','network'];
+function startRec(type){
+ const r=new SR();r.lang=voiceLang;r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+ const done=new Set();let err='';
+ r.onstart=()=>{voiceType=type;voiceUI(type);if(!voiceMsg[type]||/^(Listening|Stopped|Didn)/.test(voiceMsg[type]))voiceSay(type,voiceLang==='ml-IN'?'Listening… പറയൂ, ഉദാ: “തക്കാളി 2 കിലോ, സവാള അര കിലോ”. Tap ⏹ Stop when finished.':'Listening… say items and quantities, e.g. “tomato 2 kg, onion 500 grams”. Tap ⏹ Stop when finished.');};
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){if(done.has(i))continue;done.add(i);const alts=[...res].map(a=>a.transcript);if(alts.some(a=>a.trim()))applyVoice(type,alts);}else voiceSay(type,'Listening… '+res[0].transcript);}};
+ r.onerror=e=>{err=e.error;if(VOICE_FATAL.includes(err))voiceWanted=false;};
+ r.onend=()=>{rec=null;
+  if(voiceWanted){setTimeout(()=>{if(!voiceWanted)return;try{startRec(type);}catch(x){voiceWanted=false;voiceType=null;voiceSay(type,'Could not restart the microphone. Tap Speak items to try again.');}},250);return;}
+  voiceType=null;
+  if(VOICE_ERR[err]&&err!=='aborted'&&err!=='no-speech')voiceSay(type,VOICE_ERR[err]);else if(/^Listening/.test(voiceMsg[type]||''))voiceSay(type,'Stopped.');else voiceUI(type);
+ };
+ rec=r;r.start();
+}
 function toggleVoice(type){
- if(rec){rec.stop();return;}
+ if(voiceWanted){voiceWanted=false;if(rec){try{rec.stop();}catch(x){}}else{voiceType=null;voiceUI(type);}return;}
  if(!SR){voiceSay(type,'Voice input is not supported in this browser. Use Chrome or Edge, or Safari on iPhone.');return;}
  if(!db.products.length){voiceSay(type,'Add items on the Items page first.');return;}
- const r=new SR();r.lang=voiceLang;r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
- let alts=null,err='';
- r.onstart=()=>{voiceType=type;voiceSay(type,voiceLang==='ml-IN'?'Listening… പറയൂ, ഉദാ: “തക്കാളി 2 കിലോ, സവാള അര കിലോ”. English names work too.':'Listening… say items and quantities, for example “tomato 2 kg, onion 500 grams”.');};
- r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal)alts=[...res].map(a=>a.transcript);else voiceSay(type,'Listening… '+res[0].transcript);}};
- r.onerror=e=>{err=e.error;};
- r.onend=()=>{rec=null;voiceType=null;if(alts&&alts.length)applyVoice(type,alts);else voiceSay(type,VOICE_ERR[err]||'Didn’t catch that. Tap Speak items and try again.');};
- rec=r;try{r.start();}catch(x){rec=null;voiceSay(type,'Could not start the microphone. Try again.');}
+ voiceWanted=true;voiceType=type;
+ try{startRec(type);}catch(x){voiceWanted=false;rec=null;voiceType=null;voiceSay(type,'Could not start the microphone. Try again.');}
 }
 function printCurrentBill(type){
  const cart=carts[type];if(!cart.length){notify('Add items before printing.');return;}

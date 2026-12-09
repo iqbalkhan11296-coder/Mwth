@@ -415,7 +415,7 @@ function PK(w){w=nm(w);let o='';
  if(isML(w)){const cs=[...w];for(let i=0;i<cs.length;i++){const c=cs[i];
   if(PK_C[c]){o+=PK_C[c];const n=cs[i+1];if(n==='്')i++;else if(PK_S[n]){o+=PK_S[n];i++;}else o+='a';}
   else if(PK_V[c])o+=PK_V[c];else if(c==='ം')o+='m';}}
- else{w=w.replace(/zh/g,'L').replace(/sh/g,'s').replace(/ch/g,'C').replace(/h/g,'').replace(/ee/g,'i').replace(/oo/g,'u');
+ else{w=w.replace(/zh/g,'L').replace(/sh/g,'s').replace(/ch/g,'C').replace(/g(?=[eiy])/g,'j').replace(/c(?=[eiy])/g,'s').replace(/h/g,'').replace(/ee/g,'i').replace(/oo/g,'u');
   for(const c of w){if('kgqc'.includes(c))o+='k';else if(c==='C'||c==='j')o+='c';else if('td'.includes(c))o+='t';else if('pbf'.includes(c))o+='p';else if('lL'.includes(c))o+='l';else if('vw'.includes(c))o+='v';else if('sxz'.includes(c))o+='s';else if('nmryaeiou'.includes(c))o+=c;}}
  return o.replace(/h/g,'').replace(/(.)\1+/g,'$1');}
 const ML_FILLER=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])(?:'+['കിലോഗ്രാം','കിലോ','ഗ്രാം','കെട്ട്','കെട്ടു','എണ്ണം','പിന്നെ','പിന്നെയും','കൂടി','വേണം','തരൂ','തരണം','ചേർക്കുക','ഒപ്പം','ഒരു','പ്ലീസ്','ആഡ്'].map(nm).join('|')+')(?![\\p{L}\\p{M}])','gu');
@@ -458,14 +458,14 @@ function parseVoice(raw){
  });
  fuzzy.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||b.sc-a.sc).forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
  /* phonetic pass: look-alike spellings (Malayalam script or English letters) match the nearest item, e.g. kannimatha / കണ്ണിമത്ത → തണ്ണിമത്തൻ */
- const PKS=[];db.products.forEach(p=>{const seen=new Set();aliasesOf(p).forEach(n=>{[n,n.replace(/\s+/g,'')].forEach(x=>{const k=PK(x);if(k.length>=5&&!seen.has(k)){seen.add(k);PKS.push({p,k});}});});});
+ const PKS=[];db.products.forEach(p=>{const seen=new Set();aliasesOf(p).forEach(n=>{[n,n.replace(/\s+/g,'')].forEach(x=>{const k=PK(x);if(k.length>=4&&!seen.has(k)){seen.add(k);PKS.push({p,k});}});});});
  const toks2=[...t.matchAll(/[\u0d00-\u0d7f]+|[a-z]{4,}/g)].map(m=>({w:m[0],start:m.index,end:m.index+m[0].length})).filter(x=>!hits.some(h=>x.start<h.end&&x.end>h.start)&&!ML_FW.has(x.w)&&!(/^[a-z]/.test(x.w)&&x.w.replace(FILLER,'')===''));
  const ph=[];
  toks2.forEach((x,i)=>{
   const cand=[{w:x.w,s:x.start,e:x.end}],y=toks2[i+1];
   if(y&&y.start===x.end+1&&isML(x.w)===isML(y.w))cand.push({w:x.w+y.w,s:x.start,e:y.end});
   cand.forEach(c=>{const vs=[c.w];if(isML(c.w)){const z=c.w.replace(/(യുടെ|ുടെ|യും|ും|ിനെ|ിൽ|ക്ക്|ക്ക|ാണ്|ു)$/,'');if(z!==c.w&&z.length>1)vs.push(z);}
-   const best=new Map();vs.forEach(v=>{const k=PK(v);if(k.length<5)return;PKS.forEach(e=>{const r=1-lev(k,e.k)/Math.max(k.length,e.k.length);if(r>(best.get(e.p)||0))best.set(e.p,r);});});
+   const best=new Map();vs.forEach(v=>{const k=PK(v);if(k.length<4)return;PKS.forEach(e=>{const r=1-lev(k,e.k)/Math.max(k.length,e.k.length);if(r<.75||(r<1&&Math.min(k.length,e.k.length)<5))return;if(r>(best.get(e.p)||0))best.set(e.p,r);});});
    const arr=[...best].sort((a,b)=>b[1]-a[1]);
    if(arr[0]&&arr[0][1]>=.75&&(!arr[1]||arr[0][1]-arr[1][1]>=.08))ph.push({p:arr[0][0],start:c.s,end:c.e,via:t.slice(c.s,c.e).trim(),sc:arr[0][1]});
   });

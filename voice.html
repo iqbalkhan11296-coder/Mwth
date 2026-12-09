@@ -574,20 +574,26 @@ function printCurrentBill(type){
  }
  const b=billFromCart(type,customerName),doc=buildBillPdf(b);
  if(!doc){notify('PDF tool not loaded (needs internet once). Try again.');return;}
- const blob=doc.output('blob'),url=URL.createObjectURL(blob),w=window.open(url,'_blank');
- if(!w){downloadBlob(blob,pdfFileName({...b,date:today()}));notify('Bill PDF downloaded. Open it to print.');}
+ const blob=doc.output('blob'),url=URL.createObjectURL(blob),name=pdfFileName({...b,date:today()});
+ const openTab=()=>{const w=window.open(url,'_blank');if(!w){downloadBlob(blob,name);notify('Bill PDF downloaded. Open it to print.');}};
+ if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){openTab();}
+ else{
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';f.src=url;
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){openTab();}setTimeout(()=>f.remove(),60000);};
+  document.body.appendChild(f);
+ }
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 function sendBillWhatsApp(bill,number){
- const text=`*FATHIMAS VEGETABLES AND FRUITS*\nWholesale Bill · ${bill.customerName}\nDate: ${new Date(bill.createdAt).toLocaleDateString('en-IN')}\n*GRAND TOTAL: ${pdfMoney(bill.total)}*\nThank you for your business!`;
- const chat=()=>window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`,'_blank');
+ const message=[
+  '*FATHIMAS VEGETABLES AND FRUITS*','Wholesale Bill',`Bill No: ${bill.id}`,`Date: ${new Date(bill.createdAt).toLocaleDateString('en-IN')}`,`Customer: ${bill.customerName}`,'','*Items*',
+  ...bill.items.map((x,i)=>`${i+1}. ${x.name} — ${Number(x.qty).toLocaleString('en-IN',{maximumFractionDigits:3})} ${x.unit} × ${money(x.rate)} = ${money(x.amount)}`),
+  '',`Total Quantity: ${Number(bill.totalQty).toLocaleString('en-IN',{maximumFractionDigits:3})}`,`*GRAND TOTAL: ${money(bill.total)}*`,'','Thank you for your business!'].join('\n');
  const doc=buildBillPdf(bill);
- if(!doc){if(!chat())notify('Bill saved. Allow pop-ups to open WhatsApp.');return;}
- const blob=doc.output('blob'),name=pdfFileName(bill),file=new File([blob],name,{type:'application/pdf'});
- const fallback=()=>{downloadBlob(blob,name);notify('Bill PDF saved. Attach it in the WhatsApp chat that opens.');setTimeout(chat,600);};
- if(navigator.canShare&&navigator.canShare({files:[file]})){
-  navigator.share({files:[file],title:'Bill - '+bill.customerName,text}).catch(e=>{if(e&&e.name!=='AbortError')fallback();});
- }else fallback();
+ if(doc)try{downloadBlob(doc.output('blob'),pdfFileName(bill));}catch(e){}
+ const opened=window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`,'_blank');
+ if(!opened)notify('Bill saved. Allow pop-ups to open WhatsApp.');
+ else if(doc)notify('WhatsApp opened with the bill. PDF saved too — tap 📎 to attach it.');
 }
 function completeSale(type,sendWhatsApp=false){
  const cart=carts[type];if(!cart.length)return;

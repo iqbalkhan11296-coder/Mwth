@@ -228,6 +228,7 @@ th,td{border-bottom-color:#e9e5da}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
 (()=> {
 const DB_KEY='vegbill_v2_data';
@@ -522,6 +523,46 @@ function toggleVoice(type){
  voiceWanted=true;voiceType=type;
  try{startRec(type);}catch(x){voiceWanted=false;rec=null;voiceType=null;voiceSay(type,'Could not start the microphone. Try again.');}
 }
+/* ===== PDF bill (serif "Times" look). Built-in PDF fonts have no ₹ glyph, so amounts use "Rs." ===== */
+const pdfMoney=n=>'Rs. '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pdfQty=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:3});
+function buildBillPdf(b){
+ const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
+ const doc=new J({unit:'mm',format:'a5',orientation:'portrait'}),W=148,H=210,M=12,G=[154,121,66],D=[23,75,53];
+ const when=new Date(b.createdAt||Date.now());
+ const head=()=>{doc.setTextColor(...D);doc.setFont('times','bold');doc.setFontSize(22);doc.text('FATHIMAS',W/2,20,{align:'center',charSpace:1.5});
+  doc.setFont('times','italic');doc.setFontSize(10);doc.setTextColor(...G);doc.text('Vegetables & Fruits',W/2,26,{align:'center'});
+  doc.setDrawColor(...G);doc.setLineWidth(.5);doc.line(M,30,W-M,30);doc.setLineWidth(.15);doc.line(M,31.2,W-M,31.2);};
+ const cols=()=>{doc.setFillColor(...D);doc.rect(M,y-5,W-2*M,7.5,'F');doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(9.5);
+  doc.text('#',M+2,y);doc.text('Item',M+10,y);doc.text('Qty',92,y,{align:'right'});doc.text('Rate',112,y,{align:'right'});doc.text('Amount',W-M-2,y,{align:'right'});y+=8;};
+ head();let y=39;
+ doc.setTextColor(40,40,40);doc.setFont('times','normal');doc.setFontSize(10.5);
+ const meta=[['Bill type',b.type==='wholesale'?'Wholesale':'Retail'],['Customer',b.customerName||'Retail customer'],['Date',when.toLocaleDateString('en-IN')+'  '+when.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})]];
+ if(b.id)meta.splice(1,0,['Bill No',String(b.id).replace(/^BILL_/,'').slice(0,8)]);
+ meta.forEach(([k,v])=>{doc.setFont('times','bold');doc.text(k+':',M,y);doc.setFont('times','normal');doc.text(String(v),M+24,y);y+=6;});
+ y+=5;cols();
+ doc.setFontSize(10.5);
+ b.items.forEach((x,i)=>{
+  if(y>H-48){doc.addPage();y=18;cols();doc.setFontSize(10.5);}
+  if(i%2===0){doc.setFillColor(247,245,238);doc.rect(M,y-5,W-2*M,7,'F');}
+  doc.setTextColor(40,40,40);doc.setFont('times','normal');
+  doc.text(String(i+1),M+2,y);doc.text(String(x.name).slice(0,28),M+10,y);doc.text(pdfQty(x.qty)+' '+x.unit,92,y,{align:'right'});doc.text(pdfMoney(x.rate),112,y,{align:'right'});
+  doc.setFont('times','bold');doc.text(pdfMoney(x.amount),W-M-2,y,{align:'right'});y+=7;
+ });
+ if(y>H-38){doc.addPage();y=22;}
+ y+=1;doc.setDrawColor(...G);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=7;
+ doc.setFont('times','normal');doc.setFontSize(10.5);doc.setTextColor(40,40,40);doc.text('Total quantity',M+2,y);doc.text(pdfQty(b.totalQty),W-M-2,y,{align:'right'});y+=9;
+ doc.setFillColor(...D);doc.roundedRect(M,y-6.5,W-2*M,11,1.5,1.5,'F');doc.setTextColor(246,230,189);doc.setFont('times','bold');doc.setFontSize(13);
+ doc.text('GRAND TOTAL',M+4,y+.8);doc.text(pdfMoney(b.total),W-M-4,y+.8,{align:'right'});y+=16;
+ doc.setTextColor(...G);doc.setFont('times','italic');doc.setFontSize(11);doc.text('Thank you for your business!',W/2,y,{align:'center'});
+ return doc;
+}
+function billFromCart(type,customerName){
+ const lines=carts[type].map(x=>{const p=product(x.id);return{id:p.id,name:p.name,unit:p.unit,qty:x.qty,rate:p[type],amount:+(x.qty*p[type]).toFixed(2)};});
+ return{id:'',type,customerName,createdAt:new Date().toISOString(),items:lines,total:+lines.reduce((s,x)=>s+x.amount,0).toFixed(2),totalQty:+lines.reduce((s,x)=>s+x.qty,0).toFixed(3)};
+}
+function pdfFileName(b){return 'Bill-'+String(b.customerName||'Retail').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+(b.date||today())+'.pdf';}
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 function printCurrentBill(type){
  const cart=carts[type];if(!cart.length){notify('Add items before printing.');return;}
  let customerName='Retail customer';
@@ -531,14 +572,22 @@ function printCurrentBill(type){
    if(!customer){notify('Select a wholesale customer before printing.');return;}
    customerName=customer.name;
  }
- const lines=cart.map(x=>{const p=product(x.id);return{name:p.name,unit:p.unit,qty:x.qty,rate:p[type],amount:x.qty*p[type]};});
- const total=lines.reduce((sum,x)=>sum+x.amount,0),qty=lines.reduce((sum,x)=>sum+x.qty,0);
- const receipt=document.getElementById('printReceipt');
- receipt.innerHTML=`<div class="receipt-center"><div class="receipt-brand">VEGBILL</div><div class="receipt-sub">VEGETABLE WHOLESALE & RETAIL</div></div>
- <div class="receipt-rule"></div><div class="receipt-meta">Bill type: ${type.toUpperCase()}<br>Customer: ${esc(customerName)}<br>Date: ${new Date().toLocaleDateString('en-IN')}<br>Time: ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
- <div class="receipt-rule"></div><table class="receipt-items"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x.name)}<br><small>per ${esc(x.unit)}</small></td><td class="num">${x.qty}</td><td class="num">${money(x.rate)}</td><td class="num">${money(x.amount)}</td></tr>`).join('')}</tbody></table>
- <div class="receipt-rule"></div><div class="receipt-meta">Total quantity: ${qty.toLocaleString('en-IN',{maximumFractionDigits:3})}</div><div class="receipt-total"><span>GRAND TOTAL</span><span>${money(total)}</span></div><div class="receipt-rule"></div><div class="receipt-thanks">Thank you!<br>Visit Again</div>`;
- window.print();
+ const b=billFromCart(type,customerName),doc=buildBillPdf(b);
+ if(!doc){notify('PDF tool not loaded (needs internet once). Try again.');return;}
+ const blob=doc.output('blob'),url=URL.createObjectURL(blob),w=window.open(url,'_blank');
+ if(!w){downloadBlob(blob,pdfFileName({...b,date:today()}));notify('Bill PDF downloaded. Open it to print.');}
+ setTimeout(()=>URL.revokeObjectURL(url),120000);
+}
+function sendBillWhatsApp(bill,number){
+ const text=`*FATHIMAS VEGETABLES AND FRUITS*\nWholesale Bill · ${bill.customerName}\nDate: ${new Date(bill.createdAt).toLocaleDateString('en-IN')}\n*GRAND TOTAL: ${pdfMoney(bill.total)}*\nThank you for your business!`;
+ const chat=()=>window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`,'_blank');
+ const doc=buildBillPdf(bill);
+ if(!doc){if(!chat())notify('Bill saved. Allow pop-ups to open WhatsApp.');return;}
+ const blob=doc.output('blob'),name=pdfFileName(bill),file=new File([blob],name,{type:'application/pdf'});
+ const fallback=()=>{downloadBlob(blob,name);notify('Bill PDF saved. Attach it in the WhatsApp chat that opens.');setTimeout(chat,600);};
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file],title:'Bill - '+bill.customerName,text}).catch(e=>{if(e&&e.name!=='AbortError')fallback();});
+ }else fallback();
 }
 function completeSale(type,sendWhatsApp=false){
  const cart=carts[type];if(!cart.length)return;
@@ -558,27 +607,8 @@ function completeSale(type,sendWhatsApp=false){
  }else if(sendWhatsApp){notify('WhatsApp sharing is available for wholesale bills only.');return;}
  const lines=cart.map(x=>{const p=product(x.id);return{id:p.id,name:p.name,unit:p.unit,qty:x.qty,rate:p[type],amount:+(x.qty*p[type]).toFixed(2)};});
  const bill={id:makeId('bill').toUpperCase(),type,customerId,customerName,date:today(),createdAt:new Date().toISOString(),items:lines,total:+lines.reduce((s,x)=>s+x.amount,0).toFixed(2),totalQty:+lines.reduce((s,x)=>s+x.qty,0).toFixed(3)};
- db.bills.push(bill);saveDB();carts[type]=[];renderCart(type);notify(`${type==='retail'?'Retail':'Wholesale'} sale saved. ${bill.id}`);
- if(sendWhatsApp){
-   const message=[
-     '*FATHIMAS VEGETABLES AND FRUITS*',
-     'Wholesale Bill',
-     `Bill No: ${bill.id}`,
-     `Date: ${new Date(bill.createdAt).toLocaleDateString('en-IN')}`,
-     `Customer: ${bill.customerName}`,
-     '',
-     '*Items*',
-     ...lines.map((x,i)=>`${i+1}. ${x.name} — ${Number(x.qty).toLocaleString('en-IN',{maximumFractionDigits:3})} ${x.unit} × ${money(x.rate)} = ${money(x.amount)}`),
-     '',
-     `Total Quantity: ${Number(bill.totalQty).toLocaleString('en-IN',{maximumFractionDigits:3})}`,
-     `*GRAND TOTAL: ${money(bill.total)}*`,
-     '',
-     'Thank you for your business!'
-   ].join('\n');
-   const url=`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-   const opened=window.open(url,'_blank');
-   if(!opened){notify('Bill saved. Allow pop-ups to open WhatsApp, or use the browser share link.');}
- }
+ db.bills.push(bill);saveDB();carts[type]=[];renderCart(type);notify(`${type==='retail'?'Retail':'Wholesale'} sale saved.`);
+ if(sendWhatsApp)sendBillWhatsApp(bill,whatsappNumber);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function refreshCustomerOptions(){const sel=document.getElementById('reportCustomer');const current=sel.value||'all';sel.innerHTML='<option value="all">All wholesale customers</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=[...sel.options].some(o=>o.value===current)?current:'all';}

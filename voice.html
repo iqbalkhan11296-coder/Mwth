@@ -249,7 +249,20 @@ const seed=[
 {id:'mint',name:'Mint Leaves',ml:'പുതിനയില',alt:'പുതിന, പുതീന, മിന്റ്, puthina',category:'Leafy',unit:'bunch',wholesale:10,retail:12}
 ];
 const seedML=Object.fromEntries(seed.map(x=>[x.id,x]));
-function migrateML(d){const stamp=new Date().toISOString();d.products.forEach(p=>{if(p.ml===undefined&&p.alt===undefined){const x=seedML[p.id];p.ml=x?x.ml:'';p.alt=x?x.alt:'';if(x)p.updated_at=stamp;}});}
+/* Malayalam names matched by item NAME (letters only, ignoring case/spaces), so items you added yourself get them too */
+const nameKey=n=>String(n||'').toLowerCase().replace(/[^a-z]/g,'');
+const MLBY={};seed.forEach(x=>{MLBY[nameKey(x.name)]=x;MLBY[nameKey(x.id)]=x;});
+[{keys:['corriander','coriander','corainder','coriandar','malli'],from:'coriander'},{keys:['mint','mintleaf','pudina'],from:'mint'},{keys:['greenchili','greenchilly','chilli','chili','greenchillies'],from:'green-chilli'},{keys:['tomatoes'],from:'tomato'},{keys:['onions'],from:'onion'},{keys:['potatoes'],from:'potato'},{keys:['carrots'],from:'carrot'},{keys:['brinjals','eggplant'],from:'brinjal'},{keys:['bananas'],from:'banana'},{keys:['apples'],from:'apple'},{keys:['oranges'],from:'orange'}].forEach(e=>e.keys.forEach(k=>{MLBY[k]=seedML[e.from];}));
+Object.assign(MLBY,{
+ garlic:{ml:'വെളുത്തുള്ളി',alt:'വെളുത്തുള്ളീ, ഗാർലിക്, veluthulli'},
+ kappa:{ml:'കപ്പ',alt:'മരച്ചീനി, ടാപ്പിയോക്ക, ടാപ്പിയോക, tapioca, cassava'},
+ tapioca:{ml:'കപ്പ',alt:'മരച്ചീനി, ടാപ്പിയോക്ക, ടാപ്പിയോക, kappa'},
+ watermelon:{ml:'തണ്ണിമത്തൻ',alt:'തണ്ണിമത്തങ്ങ, തണ്ണി മത്തൻ, വാട്ടർമെലൺ, വാട്ടർ മെലൺ, thannimathan'}
+});
+function migrateML(d){let changed=false;const stamp=new Date().toISOString();d.products.forEach(p=>{
+ if(!String(p.ml||'').trim()&&!String(p.alt||'').trim()){const x=seedML[p.id]||MLBY[nameKey(p.name)];
+  if(x){p.ml=x.ml;p.alt=x.alt;p.updated_at=stamp;changed=true;}else if(p.ml===undefined||p.alt===undefined){p.ml=p.ml||'';p.alt=p.alt||'';}}});
+ if(changed){try{localStorage.setItem(DB_KEY,JSON.stringify(d));}catch(e){}}}
 let db=loadDB(),carts={retail:[],wholesale:[]},cats={retail:'All',wholesale:'All'};
 function loadDB(){try{const d=JSON.parse(localStorage.getItem(DB_KEY));if(d&&Array.isArray(d.products)&&Array.isArray(d.customers)&&Array.isArray(d.bills)){d.ledgerEntries=Array.isArray(d.ledgerEntries)?d.ledgerEntries:[];d._sync=d._sync||{lastSync:null,deletedProductIds:[],deletedLedgerEntryIds:[]};d._sync.deletedProductIds=d._sync.deletedProductIds||[];d._sync.deletedCustomerIds=d._sync.deletedCustomerIds||[];d._sync.deletedLedgerEntryIds=d._sync.deletedLedgerEntryIds||[];['products','customers','bills','ledgerEntries'].forEach(k=>{const m=new Map();d[k].forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});d[k]=[...m.values()]});migrateML(d);return d;}}catch(e){}return{products:seed.map(x=>({...x,updated_at:new Date().toISOString()})),customers:[],bills:[],ledgerEntries:[],_sync:{lastSync:null,deletedProductIds:[],deletedCustomerIds:[],deletedLedgerEntryIds:[]}};}
 function saveDB(){try{db._sync=db._sync||{lastSync:null};localStorage.setItem(DB_KEY,JSON.stringify(db));scheduleSync();}catch(e){notify('Could not save data. Browser storage may be full.');}}

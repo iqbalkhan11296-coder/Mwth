@@ -108,6 +108,13 @@ th,td{border-bottom-color:#e9e5da}
 @media(max-width:800px){.topbar{height:66px}.nav{width:100%;border-radius:13px}.navbtn{padding:9px 11px}}
 @media(max-width:470px){.brandmark{height:39px;width:39px}.brandname{font-size:13px}.brandname small{font-size:8px}.nav{gap:5px}.navbtn{font-size:11px;padding:8px 9px}}
 
+/* Malayalam names */
+.ml,.itemml{font-family:"Noto Sans Malayalam","Nirmala UI","Kartika","Manjari",system-ui,sans-serif}
+.ml{font-size:12px;font-weight:700;color:#8a6d2f;margin-top:3px;line-height:1.3}
+.itemml{font-size:10px;color:#8a6d2f;font-weight:700;margin-top:2px}
+.field .fhint{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.35}
+.voicerow{flex-wrap:wrap}.voicerow .voicebar{flex:1 1 100%;order:3}
+.vlang{flex:0 0 auto}.vlang button{padding:8px 10px;font-size:11px}
 </style>
 </head>
 <body>
@@ -129,7 +136,7 @@ th,td{border-bottom-color:#e9e5da}
   <section class="page active" id="page-retail">
     <div class="pagehead"><div><h1>Retail Billing</h1><div class="sub">Quick counter billing for retail customers.</div></div></div>
     <div class="layout">
-      <div class="panel catalog"><div class="toolbar"><input class="search" id="retailSearch" placeholder="Search vegetables and fruits..."></div><div class="categories" id="retailCats"></div><div class="products" id="retailProducts"></div></div>
+      <div class="panel catalog"><div class="toolbar"><input class="search" id="retailSearch" placeholder="Search in English or മലയാളം..."></div><div class="categories" id="retailCats"></div><div class="products" id="retailProducts"></div></div>
       <aside class="panel cart" id="retailCart"></aside>
     </div>
   </section>
@@ -137,7 +144,7 @@ th,td{border-bottom-color:#e9e5da}
   <section class="page" id="page-wholesale">
     <div class="pagehead"><div><h1>Wholesale Billing</h1><div class="sub">Customer-based bulk billing with editable wholesale rates.</div></div></div>
     <div class="layout">
-      <div class="panel catalog"><div class="toolbar"><input class="search" id="wholesaleSearch" placeholder="Search vegetables and fruits..."></div><div class="categories" id="wholesaleCats"></div><div class="products" id="wholesaleProducts"></div></div>
+      <div class="panel catalog"><div class="toolbar"><input class="search" id="wholesaleSearch" placeholder="Search in English or മലയാളം..."></div><div class="categories" id="wholesaleCats"></div><div class="products" id="wholesaleProducts"></div></div>
       <aside class="panel cart" id="wholesaleCart"></aside>
     </div>
   </section>
@@ -209,7 +216,9 @@ th,td{border-bottom-color:#e9e5da}
 </div>
 <div class="modalback" id="itemModal">
   <div class="modal"><h3 id="itemModalTitle">Add item</h3>
-    <div class="field"><label>Item name</label><input id="itemName" placeholder="e.g. Tomato"></div>
+    <div class="field"><label>Item name (English)</label><input id="itemName" placeholder="e.g. Tomato"></div>
+    <div class="field"><label>Malayalam name</label><input id="itemML" lang="ml" placeholder="e.g. തക്കാളി"></div>
+    <div class="field"><label>Other spoken names (optional)</label><input id="itemAlt" lang="ml" placeholder="e.g. ടൊമാറ്റോ, thakkali"><div class="fhint">Separate with commas. Saying any of these adds the same item, not a new one.</div></div>
     <div class="field"><label>Category</label><input id="itemCategory" list="itemCategories" placeholder="Vegetables, Fruits, Leafy..."><datalist id="itemCategories"><option value="Vegetables"><option value="Fruits"><option value="Leafy"></datalist></div>
     <div class="field"><label>Unit</label><input id="itemUnit" placeholder="kg, bunch, piece..."></div>
     <div class="field"><label>Wholesale price (₹)</label><input id="itemWholesale" type="number" min="0" step="0.01"></div>
@@ -223,24 +232,26 @@ th,td{border-bottom-color:#e9e5da}
 (()=> {
 const DB_KEY='vegbill_v2_data';
 const seed=[
-{id:'tomato',name:'Tomato',category:'Vegetables',unit:'kg',wholesale:32,retail:40},
-{id:'onion',name:'Onion',category:'Vegetables',unit:'kg',wholesale:45,retail:55},
-{id:'potato',name:'Potato',category:'Vegetables',unit:'kg',wholesale:28,retail:35},
-{id:'carrot',name:'Carrot',category:'Vegetables',unit:'kg',wholesale:48,retail:60},
-{id:'cabbage',name:'Cabbage',category:'Vegetables',unit:'kg',wholesale:24,retail:30},
-{id:'green-chilli',name:'Green Chilli',category:'Vegetables',unit:'kg',wholesale:65,retail:80},
-{id:'beetroot',name:'Beetroot',category:'Vegetables',unit:'kg',wholesale:32,retail:40},
-{id:'cucumber',name:'Cucumber',category:'Vegetables',unit:'kg',wholesale:24,retail:30},
-{id:'brinjal',name:'Brinjal',category:'Vegetables',unit:'kg',wholesale:32,retail:40},
-{id:'beans',name:'Beans',category:'Vegetables',unit:'kg',wholesale:56,retail:70},
-{id:'banana',name:'Banana',category:'Fruits',unit:'kg',wholesale:36,retail:45},
-{id:'apple',name:'Apple',category:'Fruits',unit:'kg',wholesale:120,retail:150},
-{id:'orange',name:'Orange',category:'Fruits',unit:'kg',wholesale:64,retail:80},
-{id:'coriander',name:'Coriander',category:'Leafy',unit:'bunch',wholesale:12,retail:15},
-{id:'mint',name:'Mint Leaves',category:'Leafy',unit:'bunch',wholesale:10,retail:12}
+{id:'tomato',name:'Tomato',ml:'തക്കാളി',alt:'ടൊമാറ്റോ, thakkali',category:'Vegetables',unit:'kg',wholesale:32,retail:40},
+{id:'onion',name:'Onion',ml:'സവാള',alt:'ഒനിയൻ, savala',category:'Vegetables',unit:'kg',wholesale:45,retail:55},
+{id:'potato',name:'Potato',ml:'ഉരുളക്കിഴങ്ങ്',alt:'ഉരുളകിഴങ്ങ്, പൊട്ടറ്റോ, urulakizhangu',category:'Vegetables',unit:'kg',wholesale:28,retail:35},
+{id:'carrot',name:'Carrot',ml:'കാരറ്റ്',alt:'ക്യാരറ്റ്, കാരട്ട്',category:'Vegetables',unit:'kg',wholesale:48,retail:60},
+{id:'cabbage',name:'Cabbage',ml:'കാബേജ്',alt:'ക്യാബേജ്, കോബേജ്',category:'Vegetables',unit:'kg',wholesale:24,retail:30},
+{id:'green-chilli',name:'Green Chilli',ml:'പച്ചമുളക്',alt:'പച്ച മുളക്, ഗ്രീൻ ചില്ലി, pachamulaku',category:'Vegetables',unit:'kg',wholesale:65,retail:80},
+{id:'beetroot',name:'Beetroot',ml:'ബീറ്റ്റൂട്ട്',alt:'ബീറ്റ്‌റൂട്ട്, ബീറ്റ് റൂട്ട്',category:'Vegetables',unit:'kg',wholesale:32,retail:40},
+{id:'cucumber',name:'Cucumber',ml:'വെള്ളരിക്ക',alt:'കുക്കുമ്പർ, vellarikka',category:'Vegetables',unit:'kg',wholesale:24,retail:30},
+{id:'brinjal',name:'Brinjal',ml:'വഴുതന',alt:'വഴുതനങ്ങ, ബ്രിഞ്ചൽ, eggplant, vazhuthana',category:'Vegetables',unit:'kg',wholesale:32,retail:40},
+{id:'beans',name:'Beans',ml:'ബീൻസ്',alt:'ബീൻസ',category:'Vegetables',unit:'kg',wholesale:56,retail:70},
+{id:'banana',name:'Banana',ml:'വാഴപ്പഴം',alt:'പഴം, ബനാന, pazham',category:'Fruits',unit:'kg',wholesale:36,retail:45},
+{id:'apple',name:'Apple',ml:'ആപ്പിൾ',alt:'ആപ്പിള്‍',category:'Fruits',unit:'kg',wholesale:120,retail:150},
+{id:'orange',name:'Orange',ml:'ഓറഞ്ച്',alt:'ഓറഞ്ചു',category:'Fruits',unit:'kg',wholesale:64,retail:80},
+{id:'coriander',name:'Coriander',ml:'മല്ലിയില',alt:'മല്ലി ഇല, കൊത്തമല്ലി, കൊറിയാൻഡർ, malliyila',category:'Leafy',unit:'bunch',wholesale:12,retail:15},
+{id:'mint',name:'Mint Leaves',ml:'പുതിനയില',alt:'പുതിന, പുതീന, മിന്റ്, puthina',category:'Leafy',unit:'bunch',wholesale:10,retail:12}
 ];
+const seedML=Object.fromEntries(seed.map(x=>[x.id,x]));
+function migrateML(d){const stamp=new Date().toISOString();d.products.forEach(p=>{if(p.ml===undefined&&p.alt===undefined){const x=seedML[p.id];p.ml=x?x.ml:'';p.alt=x?x.alt:'';if(x)p.updated_at=stamp;}});}
 let db=loadDB(),carts={retail:[],wholesale:[]},cats={retail:'All',wholesale:'All'};
-function loadDB(){try{const d=JSON.parse(localStorage.getItem(DB_KEY));if(d&&Array.isArray(d.products)&&Array.isArray(d.customers)&&Array.isArray(d.bills)){d.ledgerEntries=Array.isArray(d.ledgerEntries)?d.ledgerEntries:[];d._sync=d._sync||{lastSync:null,deletedProductIds:[],deletedLedgerEntryIds:[]};d._sync.deletedProductIds=d._sync.deletedProductIds||[];d._sync.deletedCustomerIds=d._sync.deletedCustomerIds||[];d._sync.deletedLedgerEntryIds=d._sync.deletedLedgerEntryIds||[];['products','customers','bills','ledgerEntries'].forEach(k=>{const m=new Map();d[k].forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});d[k]=[...m.values()]});return d;}}catch(e){}return{products:seed.map(x=>({...x,updated_at:new Date().toISOString()})),customers:[],bills:[],ledgerEntries:[],_sync:{lastSync:null,deletedProductIds:[],deletedCustomerIds:[],deletedLedgerEntryIds:[]}};}
+function loadDB(){try{const d=JSON.parse(localStorage.getItem(DB_KEY));if(d&&Array.isArray(d.products)&&Array.isArray(d.customers)&&Array.isArray(d.bills)){d.ledgerEntries=Array.isArray(d.ledgerEntries)?d.ledgerEntries:[];d._sync=d._sync||{lastSync:null,deletedProductIds:[],deletedLedgerEntryIds:[]};d._sync.deletedProductIds=d._sync.deletedProductIds||[];d._sync.deletedCustomerIds=d._sync.deletedCustomerIds||[];d._sync.deletedLedgerEntryIds=d._sync.deletedLedgerEntryIds||[];['products','customers','bills','ledgerEntries'].forEach(k=>{const m=new Map();d[k].forEach(x=>{if(x&&x.id)m.set(String(x.id),x)});d[k]=[...m.values()]});migrateML(d);return d;}}catch(e){}return{products:seed.map(x=>({...x,updated_at:new Date().toISOString()})),customers:[],bills:[],ledgerEntries:[],_sync:{lastSync:null,deletedProductIds:[],deletedCustomerIds:[],deletedLedgerEntryIds:[]}};}
 function saveDB(){try{db._sync=db._sync||{lastSync:null};localStorage.setItem(DB_KEY,JSON.stringify(db));scheduleSync();}catch(e){notify('Could not save data. Browser storage may be full.');}}
 
 // Configure with your Supabase Project URL and publishable/anon key. Never use service_role here.
@@ -266,11 +277,11 @@ async function syncNow(full=false){if(syncBusy||!supabaseReady()||!navigator.onL
   if(r.error)throw r.error;db._sync.deletedCustomerIds=[];}
  const deletedLedgerIds=db._sync.deletedLedgerEntryIds||[];if(deletedLedgerIds.length){const {error}=await c.from('vegetablecustomer_ledger_entries').delete().in('id',deletedLedgerIds);if(error)throw error;db._sync.deletedLedgerEntryIds=[];}
  const deletedIds=db._sync.deletedProductIds||[];if(deletedIds.length){const {error}=await c.from('vegetableproducts').delete().in('id',deletedIds);if(error)throw error;db._sync.deletedProductIds=[];}
- const products=db.products.filter(changed).map(p=>({id:p.id,name:p.name,category:p.category,unit:p.unit,wholesale:p.wholesale,retail:p.retail,updated_at:p.updated_at||'2000-01-01T00:00:00.000Z'}));
+ const products=db.products.filter(changed).map(p=>({id:p.id,name:p.name,category:p.category,unit:p.unit,wholesale:p.wholesale,retail:p.retail,ml_name:p.ml||'',alt_names:p.alt||'',updated_at:p.updated_at||'2000-01-01T00:00:00.000Z'}));
  const customers=db.customers.filter(changed).map(x=>({id:x.id,name:x.name,phone:x.phone||'',updated_at:x.updated_at||'2000-01-01T00:00:00.000Z'}));
  const changedBills=db.bills.filter(changed);
  const bills=changedBills.map(b=>({id:b.id,type:b.type,customer_id:b.customerId||null,customer_name:b.customerName,date:b.date,created_at:b.createdAt,total:b.total,total_qty:b.totalQty,updated_at:b.updated_at||b.createdAt}));
- if(products.length){const {error}=await c.from('vegetableproducts').upsert(products,{onConflict:'id'});if(error)throw error;}
+ if(products.length){let r=await c.from('vegetableproducts').upsert(products,{onConflict:'id'});if(r.error&&/ml_name|alt_names|column/i.test(r.error.message||'')){r=await c.from('vegetableproducts').upsert(products.map(({ml_name,alt_names,...x})=>x),{onConflict:'id'});}if(r.error)throw r.error;}
  if(customers.length){const {error}=await c.from('vegetablecustomers').upsert(customers,{onConflict:'id'});if(error)throw error;}
  if(bills.length){const {error}=await c.from('vegetablebills').upsert(bills,{onConflict:'id'});if(error)throw error;}
  const items=changedBills.flatMap(b=>(b.items||[]).map((i,index)=>({id:b.id+'_'+index,bill_id:b.id,product_id:i.id,product_name:i.name,unit:i.unit,qty:i.qty,rate:i.rate,amount:i.amount})));
@@ -280,7 +291,7 @@ async function syncNow(full=false){if(syncBusy||!supabaseReady()||!navigator.onL
  db._sync.lastPush=startedAt;db._sync.lastSync=startedAt;localStorage.setItem(DB_KEY,JSON.stringify(db));
  status(full===true?'Full backup done · Local data unchanged':'Online · Backed up');
  }catch(e){console.error('VegBill sync error',e);status('Backup failed · Local data is safe','bad');}finally{syncBusy=false;}}
-function mergeRemote(key,rows){const map=new Map(db[key].map(x=>[String(x.id),x]));rows.forEach(r=>{if(key==='products'&&(db._sync.deletedProductIds||[]).includes(String(r.id)))return;if(key==='customers'&&(db._sync.deletedCustomerIds||[]).includes(String(r.id)))return;const x=key==='products'?{id:r.id,name:r.name,category:r.category,unit:r.unit,wholesale:Number(r.wholesale),retail:Number(r.retail),updated_at:r.updated_at}: {id:r.id,name:r.name,phone:r.phone||'',updated_at:r.updated_at};const old=map.get(String(x.id));if(!old)map.set(String(x.id),x);else if(new Date(x.updated_at||0)>new Date(old.updated_at||0))map.set(String(x.id),x);});db[key]=[...map.values()];}
+function mergeRemote(key,rows){const map=new Map(db[key].map(x=>[String(x.id),x]));rows.forEach(r=>{if(key==='products'&&(db._sync.deletedProductIds||[]).includes(String(r.id)))return;if(key==='customers'&&(db._sync.deletedCustomerIds||[]).includes(String(r.id)))return;const x=key==='products'?{id:r.id,name:r.name,category:r.category,unit:r.unit,wholesale:Number(r.wholesale),retail:Number(r.retail),ml:r.ml_name,alt:r.alt_names,updated_at:r.updated_at}: {id:r.id,name:r.name,phone:r.phone||'',updated_at:r.updated_at};const old=map.get(String(x.id));if(key==='products'){if(x.ml===undefined)x.ml=old?old.ml||'':'';if(x.alt===undefined)x.alt=old?old.alt||'':'';}if(!old)map.set(String(x.id),x);else if(new Date(x.updated_at||0)>new Date(old.updated_at||0))map.set(String(x.id),x);});db[key]=[...map.values()];}
 window.addEventListener('online',()=>{status('Connection restored · Backing up','wait');syncNow();});
 window.addEventListener('offline',()=>status('Offline · Saved locally','wait'));
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -293,8 +304,8 @@ function renderCatalog(type){
  const search=document.getElementById(type+'Search').value.trim().toLowerCase(),category=cats[type];
  const categories=['All',...new Set(db.products.map(p=>p.category))];
  document.getElementById(type+'Cats').innerHTML=categories.map(c=>`<button class="cat ${category===c?'active':''}" data-cat="${c}" data-type="${type}">${c}</button>`).join('');
- const filtered=db.products.filter(p=>(category==='All'||p.category===category)&&p.name.toLowerCase().includes(search));
- document.getElementById(type+'Products').innerHTML=filtered.length?filtered.map(p=>`<button class="product" data-add="${p.id}" data-type="${type}"><div class="prodtop"><span class="emoji"></span><span class="plus">+</span></div><div><div class="prodname">${p.name}</div><div class="prodprice">${type==='retail'?'Retail':'Wholesale'} ${money(p[type])} / ${p.unit}</div></div></button>`).join(''):'<div class="empty">No products found.</div>';
+ const filtered=db.products.filter(p=>(category==='All'||p.category===category)&&hay(p).includes(nm(search)));
+ document.getElementById(type+'Products').innerHTML=filtered.length?filtered.map(p=>`<button class="product" data-add="${p.id}" data-type="${type}"><div class="prodtop"><span class="emoji"></span><span class="plus">+</span></div><div><div class="prodname">${p.name}</div>${p.ml?`<div class="ml">${esc(p.ml)}</div>`:''}<div class="prodprice">${type==='retail'?'Retail':'Wholesale'} ${money(p[type])} / ${p.unit}</div></div></button>`).join(''):'<div class="empty">No products found.</div>';
 }
 ['retail','wholesale'].forEach(type=>{
  document.getElementById(type+'Search').addEventListener('input',()=>renderCatalog(type));
@@ -317,10 +328,10 @@ function renderCart(type){
  ${isWholesale?`<div class="customerbox"><label>Wholesale customer / store</label><div class="customerrow"><select id="selectedCustomer"><option value="">Select customer</option>${db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button type="button" id="quickAddCustomer">＋ Add</button></div></div>`:''}
  <div class="pricehint">Edit either price in an item row. The selected selling price updates this bill immediately and is saved for future bills.</div>
  <div class="cartlabels"><span>Product</span><span>Qty</span><span>Rate ₹</span><span></span></div>
- <div class="cartlist">${cart.length?cart.map(x=>{const p=product(x.id);if(!p)return'';const rate=p[type];return `<div class="cartrowwrap"><div class="cartrow"><div><div class="itemname">${p.name}</div><div class="unit">per ${p.unit}</div></div><input class="qty" type="number" min=".001" step=".001" value="${x.qty}" data-qty="${p.id}" aria-label="Quantity"><input class="rate" type="number" min="0" step=".01" value="${rate}" data-active-rate="${p.id}" aria-label="Current selling rate"><button class="remove" data-remove="${p.id}" title="Remove">×</button></div>
+ <div class="cartlist">${cart.length?cart.map(x=>{const p=product(x.id);if(!p)return'';const rate=p[type];return `<div class="cartrowwrap"><div class="cartrow"><div><div class="itemname">${p.name}</div>${p.ml?`<div class="itemml">${esc(p.ml)}</div>`:''}<div class="unit">per ${p.unit}</div></div><input class="qty" type="number" min=".001" step=".001" value="${x.qty}" data-qty="${p.id}" aria-label="Quantity"><input class="rate" type="number" min="0" step=".01" value="${rate}" data-active-rate="${p.id}" aria-label="Current selling rate"><button class="remove" data-remove="${p.id}" title="Remove">×</button></div>
  <div class="pricepair"><div><label>Wholesale ₹ / ${p.unit}</label><input type="number" min="0" step=".01" value="${p.wholesale}" data-price="${p.id}" data-kind="wholesale"></div><div><label>Retail ₹ / ${p.unit}</label><input type="number" min="0" step=".01" value="${p.retail}" data-price="${p.id}" data-kind="retail"></div></div>
  <div class="linetotal"><span>${x.qty} × ${money(rate)}</span><strong>${money(x.qty*rate)}</strong></div></div>`;}).join(''):'<div class="emptycart"><b>Your bill is empty</b><small>Select a product to add it here.</small></div>'}</div>
- <div class="cartfoot"><div class="sumrow"><span>Total quantity (units combined)</span><strong>${totalQty.toLocaleString('en-IN',{maximumFractionDigits:3})}</strong></div><div class="sumrow grand"><span>Grand total</span><strong>${money(total)}</strong></div><div class="voicerow"><button type="button" class="btn mic" data-mic="${type}" aria-pressed="false">🎤 Speak items</button><span class="voicebar" role="status" aria-live="polite"></span></div><div class="actions"><button class="btn" data-clear="${type}">Clear</button><button class="btn" data-print="${type}" ${cart.length?'':'disabled'}>Print</button>${isWholesale?`<button class="btn" data-complete-whatsapp="${type}" ${cart.length?'':'disabled'}>Complete &amp; WhatsApp</button>`:''}<button class="btn primary" data-complete="${type}" ${cart.length?'':'disabled'}>Complete sale</button></div></div>`;
+ <div class="cartfoot"><div class="sumrow"><span>Total quantity (units combined)</span><strong>${totalQty.toLocaleString('en-IN',{maximumFractionDigits:3})}</strong></div><div class="sumrow grand"><span>Grand total</span><strong>${money(total)}</strong></div><div class="voicerow"><button type="button" class="btn mic" data-mic="${type}" aria-pressed="false">🎤 Speak items</button><div class="switch vlang" role="group" aria-label="Voice language"><button type="button" data-vlang="en-IN" class="${voiceLang==='en-IN'?'active':''}">EN</button><button type="button" data-vlang="ml-IN" class="${voiceLang==='ml-IN'?'active':''}">മലയാളം</button></div><span class="voicebar" role="status" aria-live="polite"></span></div><div class="actions"><button class="btn" data-clear="${type}">Clear</button><button class="btn" data-print="${type}" ${cart.length?'':'disabled'}>Print</button>${isWholesale?`<button class="btn" data-complete-whatsapp="${type}" ${cart.length?'':'disabled'}>Complete &amp; WhatsApp</button>`:''}<button class="btn primary" data-complete="${type}" ${cart.length?'':'disabled'}>Complete sale</button></div></div>`;
  if(isWholesale){host.querySelector('#selectedCustomer').value=host.dataset.customerId||'';host.querySelector('#selectedCustomer').addEventListener('change',e=>host.dataset.customerId=e.target.value);host.querySelector('#quickAddCustomer').addEventListener('click',openCustomerModal);}
  host.onchange=cartChange;host.onclick=cartClick;voiceUI(type);
 }
@@ -334,6 +345,7 @@ function cartClick(e){
  const host=e.currentTarget,type=host.id==='retailCart'?'retail':'wholesale';
  const rm=e.target.closest('[data-remove]');if(rm){carts[type]=carts[type].filter(x=>x.id!==rm.dataset.remove);renderCart(type);return;}
  if(e.target.closest('[data-clear]')){if(carts[type].length&&confirm('Clear this bill?')){carts[type]=[];renderCart(type);}return;}
+ const vl=e.target.closest('[data-vlang]');if(vl){if(rec){voiceSay(type,'Stop listening first, then change the language.');return;}voiceLang=vl.dataset.vlang;try{localStorage.setItem('vegbill_voice_lang',voiceLang);}catch(_){}renderCart('retail');renderCart('wholesale');return;}
  if(e.target.closest('[data-mic]')){toggleVoice(type);return;}
  if(e.target.closest('[data-print]')){printCurrentBill(type);return;}
  if(e.target.closest('[data-complete-whatsapp]')){completeSale(type,true);return;}
@@ -341,14 +353,25 @@ function cartClick(e){
 }
 /* ===== Voice input: say items + quantities; only items already in the Items list are added ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,voiceType=null;const voiceMsg={retail:'',wholesale:''};
+let rec=null,voiceType=null,voiceLang='en-IN';try{const v=localStorage.getItem('vegbill_voice_lang');if(v==='ml-IN'||v==='en-IN')voiceLang=v;}catch(e){}
+const voiceMsg={retail:'',wholesale:''};
 const NW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
-const QTY_RE=/(\d+(?:\.\d+)?)(?:\s*(kilograms?|kilos?|kgs?|grams?|gms?|gm|g|bunch(?:es)?|pieces?|pcs))?\b/g;
+const QTY_RE=/(\d+(?:\.\d+)?)(?:\s*(കിലോഗ്രാം|കിലോ|ഗ്രാം|കെട്ട്|കെട്ടു|എണ്ണം|kilograms?|kilos?|kgs?|grams?|gms?|gm|g|bunch(?:es)?|pieces?|pcs))?(?![a-z\d])/g;
 const FILLER=/\b(?:and|plus|also|then|add|please|of|the|an?|to|for|me|give|need|want|kilograms?|kilos?|kgs?|grams?|gms?|gm|bunch(?:es)?|pieces?|pcs)\b/g;
 const GENERIC=/^(green|red|yellow|white|black|raw|ripe|fresh|big|small|sweet|baby|leaves|leaf|fruit)$/;
-const VOICE_ERR={'not-allowed':'Microphone is blocked. Allow microphone access for this site in the browser settings, then try again.','service-not-allowed':'Microphone is blocked. Allow microphone access for this site in the browser settings, then try again.','audio-capture':'No microphone was found.','network':'Voice input needs an internet connection.','no-speech':'Didn’t hear anything. Tap Speak items and try again.','aborted':'Stopped.'};
+const VOICE_ERR={'not-allowed':'Microphone is blocked. Allow microphone access for this site in the browser settings, then try again.','service-not-allowed':'Microphone is blocked. Allow microphone access for this site in the browser settings, then try again.','audio-capture':'No microphone was found.','network':'Voice input needs an internet connection.','no-speech':'Didn’t hear anything. Tap Speak items and try again.','aborted':'Stopped.','language-not-supported':'Malayalam voice is not supported on this device or browser. Try Chrome on Android, or switch to EN.'};
+/* ===== Malayalam support: names (script or Manglish), number words, units ===== */
+const CHILLU={'ൻ':'ന്','ർ':'ര്','ൽ':'ല്','ൾ':'ള്','ൺ':'ണ്','ൿ':'ക്'};
+function nm(s){return String(s==null?'':s).normalize('NFC').replace(/[\u200c\u200d]/g,'').replace(/[ൻർൽൾൺൿ]/g,c=>CHILLU[c]).toLowerCase();}
+function isML(s){return /[\u0d00-\u0d7f]/.test(s);}
+function aliasesOf(p){return [p.name,p.ml,...String(p.alt||'').split(/[,;]/)].map(x=>nm(x).trim().replace(/\s+/g,' ')).filter(Boolean);}
+function hay(p){return nm([p.name,p.ml,p.alt].join(' '));}
+const MLN=Object.fromEntries(Object.entries({'ഒന്നര':1.5,'ഒന്നേകാൽ':1.25,'ഒന്നേമുക്കാൽ':1.75,'ഒന്ന്':1,'ഒന്നു':1,'ഒരു':1,'രണ്ടര':2.5,'രണ്ട്':2,'രണ്ടു':2,'മൂന്നര':3.5,'മൂന്ന്':3,'മൂന്നു':3,'നാലര':4.5,'നാല്':4,'നാലു':4,'അഞ്ചര':5.5,'അഞ്ച്':5,'അഞ്ചു':5,'ആറര':6.5,'ആറ്':6,'ആറു':6,'ഏഴ്':7,'ഏഴു':7,'എട്ട്':8,'എട്ടു':8,'ഒമ്പത്':9,'ഒൻപത്':9,'ഒമ്പതു':9,'പത്ത്':10,'പത്തു':10,'പതിനഞ്ച്':15,'ഇരുപത്':20,'മുപ്പത്':30,'നാല്പത്':40,'അമ്പത്':50,'നൂറ്':100,'നൂറു':100,'അര':0.5,'കാൽ':0.25,'മുക്കാൽ':0.75}).map(([k,v])=>[nm(k),v]));
+const MLN_RE=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+Object.keys(MLN).sort((a,b)=>b.length-a.length).join('|')+')(?![\\p{L}\\p{M}])','gu');
+function mlNumbers(s){return s.replace(MLN_RE,(m,a,w)=>a+' '+MLN[w]+' ');}
+const ML_FILLER=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])(?:'+['കിലോഗ്രാം','കിലോ','ഗ്രാം','കെട്ട്','കെട്ടു','എണ്ണം','പിന്നെ','പിന്നെയും','കൂടി','വേണം','തരൂ','തരണം','ചേർക്കുക','ഒപ്പം','ഒരു','പ്ലീസ്','ആഡ്'].map(nm).join('|')+')(?![\\p{L}\\p{M}])','gu');
 function speechNumbers(s){
- return s.replace(/\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+)?(?:one|two|three|four|five|six|seven|eight|nine)\b|\b(?:zero|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g,m=>m.split(/[\s-]+/).reduce((a,w)=>a+NW[w],0))
+ s=mlNumbers(s);return s.replace(/\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+)?(?:one|two|three|four|five|six|seven|eight|nine)\b|\b(?:zero|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g,m=>m.split(/[\s-]+/).reduce((a,w)=>a+NW[w],0))
  .replace(/\b(\d+)\s+hundred\b/g,(_,n)=>n*100).replace(/\bhundred\b/g,'100')
  .replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>+a/+b)
  .replace(/\b(\d+)\s+and\s+(?:a\s+)?half\b/g,(_,n)=>+n+.5).replace(/\b(\d+)\s+and\s+(?:a\s+)?quarter\b/g,(_,n)=>+n+.25)
@@ -356,21 +379,24 @@ function speechNumbers(s){
  .replace(/\b(?:a\s+)?half\b/g,'0.5').replace(/\b(?:a\s+)?quarter\b/g,'0.25');
 }
 function parseVoice(raw){
- const t=' '+speechNumbers(raw.toLowerCase().replace(/[,;!?]|\.(?=\s|$)/g,' ').replace(/\s+/g,' '))+' ';
+ const t=' '+speechNumbers(nm(raw).replace(/[,;!?]|\.(?=\s|$)/g,' ').replace(/\s+/g,' '))+' ';
  const cnt={};db.products.forEach(p=>new Set(p.name.toLowerCase().split(/\s+/)).forEach(w=>cnt[w]=(cnt[w]||0)+1));
- const forms=w=>[w,w+'s',w+'es',w.replace(/[iy]$/,'ies')],cands=[];
- db.products.forEach(p=>{
-  const n=p.name.toLowerCase().trim().replace(/\s+/g,' ');if(!n)return;const parts=n.split(' '),v=new Set(forms(n));
-  if(parts.length>1)parts.forEach(w=>{if(w.length>2&&cnt[w]===1&&!GENERIC.test(w))forms(w).forEach(x=>v.add(x));});
-  v.forEach(x=>{const re=new RegExp('\\b'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g');let m;while((m=re.exec(t)))cands.push({p,start:m.index,end:m.index+m[0].length});});
- });
+ const forms=w=>[w,w+'s',w+'es',w.replace(/[iy]$/,'ies')],cands=[],ESC=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ db.products.forEach(p=>aliasesOf(p).forEach((n,idx)=>{
+  if(isML(n)){ /* Malayalam name: match at a word start, allow Malayalam suffixes (തക്കാളിയും) */
+   new Set([n,n.replace(/\s+/g,'')].flatMap(z=>z.endsWith('്')?[z,z.slice(0,-1)]:[z])).forEach(x=>{const re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+ESC(x)+')','gu');let m;while((m=re.exec(t))){const start=m.index+m[1].length;let end=start+m[2].length;while(end<t.length&&/[\u0d00-\u0d7f]/.test(t[end]))end++;cands.push({p,start,end});}});
+   return;}
+  const parts=n.split(' '),v=new Set(forms(n));
+  if(idx===0&&parts.length>1)parts.forEach(w=>{if(w.length>2&&cnt[w]===1&&!GENERIC.test(w))forms(w).forEach(x=>v.add(x));});
+  v.forEach(x=>{const re=new RegExp('\\b'+ESC(x)+'\\b','g');let m;while((m=re.exec(t)))cands.push({p,start:m.index,end:m.index+m[0].length});});
+ }));
  cands.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||a.start-b.start);
  const hits=[];cands.forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
  const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return d[b.length];};
  const skel=w=>{w=w.replace(/ph/g,'f').replace(/c(?=[eiy])/g,'s').replace(/[ckq]/g,'k').replace(/z/g,'s').replace(/(.)\1+/g,'$1');return (w[0]+w.slice(1).replace(/[aeiouyh]/g,'')).replace(/(.)\1+/g,'$1');};
  const sim=(a,b)=>{if(a.length<4||b.length<4)return 0;const r=1-lev(a,b)/Math.max(a.length,b.length),k=skel(a);return k.length>=3&&k===skel(b)?Math.max(r,.8):r>=.75?r:0;};
- /* fuzzy pass: words that are spelled or sound close to a listed item (minute/miunt = mint, koreander = coriander) */
- const fz=db.products.map(p=>{const n=p.name.toLowerCase().trim().replace(/\s+/g,' '),ps=n.split(' ');return{p,multi:ps.length>1,full:n.replace(/ /g,''),one:ps.length>1?ps.filter(w=>w.length>2&&cnt[w]===1&&!GENERIC.test(w)):[n]};}).filter(f=>f.full);
+ /* fuzzy pass (English / Manglish spellings): words that sound close to a listed name */
+ const fz=[];db.products.forEach(p=>aliasesOf(p).forEach((n,idx)=>{if(isML(n))return;const ps=n.split(' '),full=n.replace(/ /g,'');if(!full)return;fz.push({p,multi:ps.length>1,full,one:ps.length>1?(idx===0?ps.filter(w=>w.length>2&&cnt[w]===1&&!GENERIC.test(w)):[]):[n]});}));
  const wds=[...t.matchAll(/[a-z]+/g)].map(m=>({w:m[0],start:m.index,end:m.index+m[0].length})).filter(x=>x.w.length>=4&&!hits.some(h=>x.start<h.end&&x.end>h.start)&&x.w.replace(FILLER,'')!=='');
  const fuzzy=[];
  wds.forEach((x,i)=>{
@@ -379,7 +405,7 @@ function parseVoice(raw){
   const y=wds[i+1];
   if(y&&y.start===x.end+1)fz.forEach(f=>{const sc=f.multi?sim(x.w+y.w,f.full):0;if(sc)opts.push({f,sc,start:x.start,end:y.end});});
   opts.sort((a,b)=>b.sc-a.sc);const o=opts[0];
-  if(o&&(!opts[1]||opts[1].f===o.f||o.sc-opts[1].sc>=.05))fuzzy.push({p:o.f.p,start:o.start,end:o.end,via:t.slice(o.start,o.end).trim(),sc:o.sc});
+  if(o&&(!opts[1]||opts[1].f.p===o.f.p||o.sc-opts[1].sc>=.05))fuzzy.push({p:o.f.p,start:o.start,end:o.end,via:t.slice(o.start,o.end).trim(),sc:o.sc});
  });
  fuzzy.sort((a,b)=>(b.end-b.start)-(a.end-a.start)||b.sc-a.sc).forEach(c=>{if(!hits.some(h=>c.start<h.end&&c.end>h.start))hits.push(c);});
  hits.sort((a,b)=>a.start-b.start);
@@ -390,11 +416,11 @@ function parseVoice(raw){
   const lo=i?hits[i-1].end:0,hi=i<hits.length-1?hits[i+1].start:t.length;
   const bef=()=>[...toks].reverse().find(k=>!used.has(k)&&k.start>=lo&&k.end<=h.start),aft=()=>toks.find(k=>!used.has(k)&&k.start>=h.end&&k.end<=hi);
   const q=qtyFirst?(bef()||aft()):(aft()||bef());if(q)used.add(q);
-  let n=q?q.n:1;if(q&&/^(g|gms?|grams?)$/.test(q.u)&&h.p.unit==='kg')n/=1000;
+  let n=q?q.n:1;if(q&&/^(g|gms?|grams?|ഗ്രാം)$/.test(q.u)&&h.p.unit==='kg')n/=1000;
   return{p:h.p,qty:+n.toFixed(3),assumed:!q,via:h.via||''};
  }).filter(x=>x.qty>0);
  let rest=t;[...hits].reverse().forEach(h=>{rest=rest.slice(0,h.start)+' '+rest.slice(h.end);});
- rest=rest.replace(QTY_RE,' ').replace(FILLER,' ').replace(/\s+/g,' ').trim();
+ rest=rest.replace(QTY_RE,' ').replace(FILLER,' ').replace(ML_FILLER,'$1 ').replace(ML_FILLER,'$1 ').replace(/\s+/g,' ').trim();
  return{items,rest,heard:raw.trim()};
 }
 function voiceUI(type){
@@ -409,16 +435,16 @@ function applyVoice(type,alts){
  if(!best.items.length){voiceSay(type,`Heard “${best.heard}”. No item from your Items list was recognised, so nothing was added.`);return;}
  best.items.forEach(x=>{const l=carts[type].find(y=>y.id===x.p.id);if(l)l.qty=+(l.qty+x.qty).toFixed(3);else carts[type].push({id:x.p.id,qty:x.qty});});
  renderCart(type);
- voiceSay(type,'Added: '+best.items.map(x=>`${x.p.name} ${x.qty} ${x.p.unit}${x.via?` (heard “${x.via}”)`:''}${x.assumed?' (quantity assumed)':''}`).join(', ')+'.'+(best.rest?` Ignored, not in your list: “${best.rest}”.`:''));
+ voiceSay(type,'Added: '+best.items.map(x=>`${x.p.name}${x.p.ml?' / '+x.p.ml:''} ${x.qty} ${x.p.unit}${x.via?` (heard “${x.via}”)`:''}${x.assumed?' (quantity assumed)':''}`).join(', ')+'.'+(best.rest?` Ignored, not in your list: “${best.rest}”.`:''));
  const mic=document.querySelector('#'+type+'Cart [data-mic]');if(mic)mic.focus();
 }
 function toggleVoice(type){
  if(rec){rec.stop();return;}
  if(!SR){voiceSay(type,'Voice input is not supported in this browser. Use Chrome or Edge, or Safari on iPhone.');return;}
  if(!db.products.length){voiceSay(type,'Add items on the Items page first.');return;}
- const r=new SR();r.lang='en-IN';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+ const r=new SR();r.lang=voiceLang;r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
  let alts=null,err='';
- r.onstart=()=>{voiceType=type;voiceSay(type,'Listening… say items and quantities, for example “tomato 2 kg, onion 500 grams”.');};
+ r.onstart=()=>{voiceType=type;voiceSay(type,voiceLang==='ml-IN'?'Listening… പറയൂ, ഉദാ: “തക്കാളി 2 കിലോ, സവാള അര കിലോ”. English names work too.':'Listening… say items and quantities, for example “tomato 2 kg, onion 500 grams”.');};
  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal)alts=[...res].map(a=>a.transcript);else voiceSay(type,'Listening… '+res[0].transcript);}};
  r.onerror=e=>{err=e.error;};
  r.onend=()=>{rec=null;voiceType=null;if(alts&&alts.length)applyVoice(type,alts);else voiceSay(type,VOICE_ERR[err]||'Didn’t catch that. Tap Speak items and try again.');};
@@ -575,14 +601,14 @@ let editingItemId=null;
 function renderItems(){
  const host=document.getElementById('itemList');if(!host)return;
  const q=(document.getElementById('itemSearch')?.value||'').trim().toLowerCase();
- const rows=db.products.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+ const rows=db.products.filter(p=>hay(p).includes(nm(q))||p.category.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
  document.getElementById('itemCount').textContent=`${db.products.length} items`;
- host.innerHTML=rows.length?`<table><thead><tr><th>Item</th><th>Category</th><th>Unit</th><th>Wholesale</th><th>Retail</th><th style="text-align:right">Actions</th></tr></thead><tbody>${rows.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td>${money(p.wholesale)}</td><td>${money(p.retail)}</td><td><div class="item-actions"><button data-edit-item="${esc(p.id)}">Edit</button><button class="delete" data-delete-item="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No items found. Add your first item.</div>';
+ host.innerHTML=rows.length?`<table><thead><tr><th>Item</th><th>Category</th><th>Unit</th><th>Wholesale</th><th>Retail</th><th style="text-align:right">Actions</th></tr></thead><tbody>${rows.map(p=>`<tr><td><strong>${esc(p.name)}</strong>${p.ml?`<div class="ml">${esc(p.ml)}</div>`:''}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td>${money(p.wholesale)}</td><td>${money(p.retail)}</td><td><div class="item-actions"><button data-edit-item="${esc(p.id)}">Edit</button><button class="delete" data-delete-item="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No items found. Add your first item.</div>';
 }
 function openItemModal(id=null){
  editingItemId=id;const p=id?product(id):null;
  document.getElementById('itemModalTitle').textContent=p?'Edit item':'Add item';
- document.getElementById('itemName').value=p?.name||'';document.getElementById('itemCategory').value=p?.category||'Vegetables';document.getElementById('itemUnit').value=p?.unit||'kg';document.getElementById('itemWholesale').value=p?.wholesale??'';document.getElementById('itemRetail').value=p?.retail??'';
+ document.getElementById('itemName').value=p?.name||'';document.getElementById('itemML').value=p?.ml||'';document.getElementById('itemAlt').value=p?.alt||'';document.getElementById('itemCategory').value=p?.category||'Vegetables';document.getElementById('itemUnit').value=p?.unit||'kg';document.getElementById('itemWholesale').value=p?.wholesale??'';document.getElementById('itemRetail').value=p?.retail??'';
  document.getElementById('itemModal').classList.add('show');document.getElementById('itemName').focus();
 }
 function closeItemModal(){document.getElementById('itemModal').classList.remove('show');editingItemId=null;}
@@ -598,14 +624,15 @@ document.getElementById('itemList').addEventListener('click',e=>{
  carts.retail=carts.retail.filter(x=>x.id!==id);carts.wholesale=carts.wholesale.filter(x=>x.id!==id);saveDB();renderItems();renderCatalog('retail');renderCatalog('wholesale');renderCart('retail');renderCart('wholesale');notify('Item deleted.');
 });
 document.getElementById('saveItem').addEventListener('click',()=>{
- const name=document.getElementById('itemName').value.trim(),category=document.getElementById('itemCategory').value.trim(),unit=document.getElementById('itemUnit').value.trim();
+ const name=document.getElementById('itemName').value.trim(),ml=document.getElementById('itemML').value.trim(),alt=document.getElementById('itemAlt').value.trim(),category=document.getElementById('itemCategory').value.trim(),unit=document.getElementById('itemUnit').value.trim();
  const wholesale=Number(document.getElementById('itemWholesale').value),retail=Number(document.getElementById('itemRetail').value);
  if(!name||!category||!unit){notify('Enter item name, category and unit.');return;}
  if(document.getElementById('itemWholesale').value===''||document.getElementById('itemRetail').value===''||!Number.isFinite(wholesale)||!Number.isFinite(retail)||wholesale<0||retail<0){notify('Enter valid wholesale and retail prices.');return;}
  const duplicate=db.products.find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==editingItemId);if(duplicate){notify('An item with this name already exists. Edit the existing item instead.');return;}
+ const mine=new Set(aliasesOf({name,ml,alt})),clash=db.products.find(p=>p.id!==editingItemId&&aliasesOf(p).some(a=>mine.has(a)));if(clash){notify(`“${clash.name}” already uses one of these names. Edit that item instead.`);return;}
  const stamp=new Date().toISOString(),wasEditing=!!editingItemId;
- if(editingItemId){const p=product(editingItemId);if(!p)return;Object.assign(p,{name,category,unit,wholesale,retail,updated_at:stamp});}
- else{db.products.push({id:makeId('product'),name,category,unit,wholesale,retail,updated_at:stamp});}
+ if(editingItemId){const p=product(editingItemId);if(!p)return;Object.assign(p,{name,ml,alt,category,unit,wholesale,retail,updated_at:stamp});}
+ else{db.products.push({id:makeId('product'),name,ml,alt,category,unit,wholesale,retail,updated_at:stamp});}
  saveDB();closeItemModal();renderItems();renderCatalog('retail');renderCatalog('wholesale');renderCart('retail');renderCart('wholesale');notify(wasEditing?'Item updated.':'Item added.');
 });
 
